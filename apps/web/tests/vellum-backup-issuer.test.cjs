@@ -7,6 +7,7 @@ const { acquireVellumIssuerLease, createVellumIssuerSigner, persistedVellumClaim
   prepareVellumBackupClaim, reconcilePreparedVellumBackupClaim,
   deferVellumBackupClaimPreparation } = require('../src/lib/vellum-backup-claims.ts');
 const { RIVET_BACKUP_SCHEMA_HASH, vellumClaimScripts } = require('../src/lib/vellum-config.ts');
+const { startVellumClaimReconciliation, VELLUM_CLAIM_RECONCILIATION_INTERVAL_MS } = require('../src/lib/vellum-claim-reconciliation.ts');
 
 const replacements = [];
 function replace(target, key, implementation) {
@@ -168,6 +169,34 @@ test('issuer lease permits only one active transaction builder and resumes the s
   const resumed = await acquireVellumIssuerLease();
   assert.equal(resumed.claim.repositoryId, claim.repositoryId);
   assert.notEqual(resumed.token, first.token);
+});
+
+test('claim reconciliation keeps retrying beyond the five-minute issuer lease', async () => {
+  const controller = new AbortController();
+  const pending = [];
+  const cancelled = [];
+  let reconciliations = 0;
+  const stop = startVellumClaimReconciliation(
+    controller.signal,
+    async () => { reconciliations += 1; },
+    (callback, delay) => {
+      assert.equal(delay, VELLUM_CLAIM_RECONCILIATION_INTERVAL_MS);
+      pending.push(callback);
+      return callback;
+    },
+    timer => { cancelled.push(timer); },
+  );
+
+  for (let attempt = 0; attempt < 21; attempt++) {
+    const callback = pending.shift();
+    assert.ok(callback);
+    await callback();
+  }
+  assert.equal(reconciliations, 21);
+  assert.equal(pending.length, 1);
+  stop();
+  controller.abort();
+  assert.equal(cancelled.length, 1);
 });
 
 test('retryable preparation failures release the global lease without releasing signed transactions', async () => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ccc } from '@ckb-ccc/connector-react';
 import { CheckCircle2, ExternalLink, Fingerprint, Link2, LoaderCircle, ShieldAlert, Unlink, Wallet } from 'lucide-react';
 import { ActionDialog } from './ActionDialog';
+import { startVellumClaimReconciliation } from '@/lib/vellum-claim-reconciliation';
 import styles from './VellumIdentity.module.css';
 
 type Claim = {
@@ -46,6 +47,7 @@ const claimLabel: Record<string, string> = {
 const activeClaimStatuses = new Set(['preparing', 'prepared', 'submitted']);
 const needsClaimReconciliation = (state: IdentityState) => state.claimIssuanceEnabled
   && (state.needsReconciliation || state.claims.some(claim => activeClaimStatuses.has(claim.status)));
+const publicIdentityConsent = 'Make this identity public on Rivet and allow Rivet to publish permanent Vellum claims for eligible public backups. Published claims cannot be removed, and already-prepared claims may still complete after you make the identity private.';
 
 export function VellumIdentity() {
   const { open } = ccc.useCcc();
@@ -98,15 +100,8 @@ export function VellumIdentity() {
   useEffect(() => {
     if (!shouldReconcileClaims) return;
     const controller = new AbortController();
-    let timer: number | undefined;
-    let attempts = 0;
-    const reconcile = async () => {
-      attempts += 1;
-      await reconcileClaims(controller.signal);
-      if (!controller.signal.aborted && attempts < 20) timer = window.setTimeout(reconcile, 15_000);
-    };
-    timer = window.setTimeout(reconcile, 15_000);
-    return () => { controller.abort(); if (timer !== undefined) window.clearTimeout(timer); };
+    const stop = startVellumClaimReconciliation(controller.signal, reconcileClaims);
+    return () => { controller.abort(); stop(); };
   }, [reconcileClaims, shouldReconcileClaims]);
 
   async function linkIdentity() {
@@ -172,7 +167,7 @@ export function VellumIdentity() {
       {binding.status === 'inactive' && <p className={styles.warning}><ShieldAlert size={16} aria-hidden="true" /> This identity is no longer active. Link an active identity to continue.</p>}
       {binding.status === 'unavailable' && <p className={styles.warning}><ShieldAlert size={16} aria-hidden="true" /> Controller verification is temporarily unavailable.</p>}
       <label className={styles.consent}><input type="checkbox" checked={binding.isPublic} disabled={busy}
-        onChange={event => setVisibility(event.target.checked)} /><span>Show this identity and its Vellum reputation on my public Rivet profile.</span></label>
+        onChange={event => setVisibility(event.target.checked)} /><span>{publicIdentityConsent}</span></label>
       <div className={styles.actions}>
         {state?.profileUrl && <a className="btn btn--secondary" href={state.profileUrl} target="_blank" rel="noreferrer">View Vellum profile <ExternalLink size={14} aria-hidden="true" /></a>}
         <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => { setEditing(true); setDid(binding.did); setSharePublicly(binding.isPublic); }}><Link2 size={15} aria-hidden="true" /> Change identity</button>
@@ -185,7 +180,7 @@ export function VellumIdentity() {
       <input id="vellum-did" value={did} disabled={busy} autoComplete="off" spellCheck={false}
         placeholder="did:ckb:..." onChange={event => setDid(event.target.value)} />
       <label className={styles.consent}><input type="checkbox" checked={sharePublicly} disabled={busy}
-        onChange={event => setSharePublicly(event.target.checked)} /><span>Share this identity publicly and issue Vellum evidence for eligible public backups.</span></label>
+        onChange={event => setSharePublicly(event.target.checked)} /><span>{publicIdentityConsent}</span></label>
       <div className={styles.actions}>
         <button type="button" className="btn btn--primary" disabled={busy || (!!signer && !did.trim())} onClick={linkIdentity}>
           {busy ? <LoaderCircle size={15} className={styles.spinner} aria-hidden="true" /> : signer ? <Link2 size={15} aria-hidden="true" /> : <Wallet size={15} aria-hidden="true" />}

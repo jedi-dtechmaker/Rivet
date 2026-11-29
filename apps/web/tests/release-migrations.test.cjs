@@ -48,3 +48,61 @@ test('release setup upgrades a legacy schema twice without losing users or backu
     await client.$disconnect();
   }
 });
+
+test('release setup completes a fresh Prisma schema and remains repeatable', { skip: !process.env.RIVET_TEST_DATABASE_URL }, async () => {
+  const { PrismaClient } = require('@prisma/client');
+  const client = new PrismaClient({ datasources: { db: { url: process.env.RIVET_TEST_DATABASE_URL } } });
+  const schema = `fresh_${randomUUID().replaceAll('-', '')}`;
+  const url = new URL(process.env.RIVET_TEST_DATABASE_URL);
+  url.searchParams.set('schema', schema);
+  const webRoot = path.join(__dirname, '..');
+  try {
+    await client.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
+    execFileSync('pnpm', ['exec', 'prisma', 'db', 'push', '--skip-generate'], {
+      cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
+    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      execFileSync('pnpm', ['run', 'release:setup'], {
+        cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
+      });
+    }
+    const constraints = await client.$queryRawUnsafe(
+      'SELECT constraint_name FROM information_schema.table_constraints WHERE constraint_schema = $1', schema,
+    );
+    for (const constraint of ['VellumBackupClaim_status_check', 'VellumBackupClaim_revision_check',
+      'VellumBackupClaim_nonce_check', 'VellumBackupClaim_prepared_check',
+      'VellumBackupClaim_confirmed_check', 'VellumIssuerLease_revision_check']) {
+      assert.ok(constraints.some(row => row.constraint_name === constraint));
+    }
+  } finally {
+    await client.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+    await client.$disconnect();
+  }
+});
+
+test('release setup still refuses a partially constrained Vellum schema', { skip: !process.env.RIVET_TEST_DATABASE_URL }, async () => {
+  const { PrismaClient } = require('@prisma/client');
+  const client = new PrismaClient({ datasources: { db: { url: process.env.RIVET_TEST_DATABASE_URL } } });
+  const schema = `partial_${randomUUID().replaceAll('-', '')}`;
+  const url = new URL(process.env.RIVET_TEST_DATABASE_URL);
+  url.searchParams.set('schema', schema);
+  const webRoot = path.join(__dirname, '..');
+  try {
+    await client.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
+    execFileSync('pnpm', ['exec', 'prisma', 'db', 'push', '--skip-generate'], {
+      cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
+    });
+    await client.$executeRawUnsafe(`ALTER TABLE "${schema}"."VellumIssuerLease" ADD CONSTRAINT "VellumIssuerLease_revision_check" CHECK ("revision" > 0)`);
+    assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '../scripts/setup-vellum.mjs')], {
+      env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
+    }), error => error.status === 1 && error.stderr.toString().includes('partially installed'));
+    const constraints = await client.$queryRawUnsafe(
+      'SELECT constraint_name FROM information_schema.table_constraints WHERE constraint_schema = $1 AND constraint_name = ANY($2::text[])',
+      schema, ['VellumIssuerLease_revision_check', 'VellumBackupClaim_status_check'],
+    );
+    assert.deepEqual(constraints, [{ constraint_name: 'VellumIssuerLease_revision_check' }]);
+  } finally {
+    await client.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+    await client.$disconnect();
+  }
+});
