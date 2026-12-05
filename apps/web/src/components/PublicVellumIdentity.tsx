@@ -33,7 +33,7 @@ export function PublicVellumIdentity({ username }: { username: string }) {
   return <section className={styles.publicPanel} aria-labelledby="public-vellum-title">
     <div className={styles.publicHeading}>
       <span className={styles.icon}><Fingerprint size={22} aria-hidden="true" /></span>
-      <div><p>Vellum identity</p><h2 id="public-vellum-title">{identity.displayName || 'Portable reputation'}</h2></div>
+      <div><p>Vellum identity</p><h2 id="public-vellum-title">{identity.displayName || 'Linked identity'}</h2></div>
       {identity.status === 'verified' && <span className={styles.verified}><CheckCircle2 size={14} aria-hidden="true" /> Controller verified</span>}
     </div>
     <code className={styles.did}>{identity.did}</code>
@@ -42,7 +42,7 @@ export function PublicVellumIdentity({ username }: { username: string }) {
         : identity.status === 'inactive' ? 'The linked identity is no longer active.'
           : 'The identity controller is temporarily unavailable.'}</p>}
     {identity.reputation && <div className={styles.reputation}>
-      <div className={styles.score}><strong>{identity.reputation.overall.score}</strong><span>of {identity.reputation.overall.maximum}<small>Reputation</small></span></div>
+      <div className={styles.score}><strong>{identity.reputation.overall.score}</strong><span>of {identity.reputation.overall.maximum}<small>Vellum reputation</small></span></div>
       <div className={styles.categories}>{identity.reputation.categories.map(category => <span key={category.id}>
         <small>{categoryName(category.id)}</small><strong>{category.score}</strong><em>/ {category.maximum}</em>
       </span>)}</div>

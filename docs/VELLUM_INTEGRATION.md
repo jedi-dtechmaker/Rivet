@@ -8,7 +8,7 @@ The integration is optional. Repository backup and recovery do not depend on Vel
 
 The identity page accepts a canonical active `did:ckb`. Rivet resolves the live DID controller and creates a five-minute challenge containing the deployment origin, immutable GitHub account ID, DID, controller lock hash, random nonce, and expiry. The connected controller wallet signs that exact message. Rivet resolves the DID again, rejects controller rotation, verifies both the message signature and controller lock, and consumes the challenge once.
 
-A DID can belong to only one Rivet account. Relinking requires a fresh controller proof. Public display and backup claim issuance require an explicit public opt-in. Making the binding private or unlinking it stops new claim records from being created; it cannot cancel an exact transaction already prepared for safe retry or remove a Claim Cell already published on-chain.
+A DID can belong to only one Rivet account. Relinking requires a fresh controller proof. Public display and backup claim issuance require an explicit public opt-in. Public sharing also opts eligible historical public backups into permanent claims. Making the binding private or unlinking it stops new claim records from being created; it cannot cancel an exact transaction already prepared for safe retry or remove a Claim Cell already published on-chain.
 
 Public profile reads resolve the current controller again. An inactive, changed, or unavailable controller is shown as such, and reputation is not presented as current until the binding verifies. Reputation comes from Vellum's public API and is display-only: Rivet backup and recovery paths do not use it for authorization or availability.
 
@@ -37,7 +37,7 @@ Install the additive tables before enabling the UI in a deployment:
 pnpm --filter @rivet/web vellum:setup
 ```
 
-`release:setup` also includes this migration. It preserves existing users, repositories, backups, identity records, and signed transactions, and refuses a partially installed Vellum schema.
+`release:setup` also includes this migration. It preserves existing users, repositories, backups, identity records, and signed transactions. For tables created by `prisma db push`, it adds the missing CHECK constraints when all expected columns, keys, and indexes are present and none of those CHECK constraints have been installed. Existing rows must satisfy the constraints. It refuses an incomplete or partially constrained Vellum schema so an interrupted or unexpected schema requires inspection.
 
 Identity linking and reputation reads do not require issuer credentials. Claim issuance remains disabled unless every issuer value is set:
 
@@ -52,6 +52,34 @@ VELLUM_PROFILE_URL="https://usevellum.xyz"
 
 Use a dedicated funded issuer key. On every preparation Rivet resolves `RIVET_VELLUM_ISSUER_DID` and confirms that the configured key controls its live controller lock. Keep the private key in the deployment secret store; never expose it through a `NEXT_PUBLIC_` variable, worker payload, log, fixture, or browser response.
 
-The example uses one confirmation so the authenticated backup callback can issue immediately after Rivet confirms the anchor. A deployment may require a greater depth; those candidates remain pending until another authenticated claim reconciliation runs after the configured depth is reached.
+## Background claim reconciliation
 
-After enabling issuance, link a DID, opt into public sharing, complete a public backup, and inspect the identity page. The claim progresses from preparation through submission and confirmation. The backup callback and authenticated claim retry endpoint both reconcile persisted state. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted.
+Configure the worker before enabling the funded issuer. Run it with the same database, issuer settings, and CKB RPC configuration as the web deployment. It loads `apps/web/.env.local` and `apps/web/.env` for local use; existing environment variables take precedence. Keep credentials in the worker host's secret store in production.
+
+For a continuously supervised process:
+
+```sh
+pnpm --filter @rivet/web vellum:worker
+```
+
+The worker discovers a bounded page of eligible public backups and reconciles the persisted claim queue, then waits 15 seconds. It advances through candidates with a cursor and starts a new sweep after the last page. Restarts safely start discovery again; existing issuance records and signed transactions prevent duplicate preparation. SIGINT and SIGTERM stop it after its current operation and disconnect the database. Set the process supervisor to restart on failure.
+
+For an existing scheduler, run this command regularly (for example, once per minute):
+
+```sh
+pnpm --filter @rivet/web vellum:worker --once
+```
+
+`--once` completes one discovery sweep, processing one queued claim after each page, and then exits. It still reconciles the queue when no candidates are found. A single invocation does not guarantee that every queued transaction is confirmed: schedule repeated runs. Give a sweep enough time to inspect all candidates, and prevent overlapping scheduler invocations. The database issuer lease also coordinates the worker with callbacks and authenticated requests.
+
+When issuance is disabled, either command exits successfully without opening the database. Invalid enabled configuration or a failed `--once` run exits nonzero. The continuous worker logs a generic failure and retries on its next tick; it never prints raw provider errors or secrets. Monitor its process health and persisted claim statuses, especially records requiring review.
+
+The worker retries anchors that have not reached `RIVET_VELLUM_MIN_CONFIRMATIONS`, including when a deployment requires more than one confirmation. It also discovers eligible historical public backups after a user opts in. Claims continue progressing without keeping the identity page open.
+
+## Rollout and acceptance
+
+The Rivet changes can be merged while `RIVET_VELLUM_ISSUER_ENABLED="false"`. Keep issuance disabled until the companion Vellum PR #81's schema registration is merged and available in the target Vellum deployment. Issuing a claim does not automatically grant reputation credit: Vellum must separately configure trust in the Rivet issuer and scoring for this schema.
+
+Apply Rivet's database setup, configure the scheduled or supervised worker, and verify a disabled worker run. Then coordinate activation of the worker and web deployment using the same funded issuer configuration. A disabled continuous worker exits, so start or restart its supervised process when enabling issuance.
+
+After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the identity page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks and authenticated retry requests remain additional opportunities to reconcile; the worker provides ongoing progress.

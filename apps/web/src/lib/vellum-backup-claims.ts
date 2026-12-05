@@ -153,6 +153,22 @@ async function releaseLease(repositoryId: string, token: string) {
   });
 }
 
+// Release processing ownership, but keep the same repository reserved until its
+// signed transaction is resolved. The next tick can observe confirmation without
+// letting another claim spend the issuer's still-reserved inputs.
+export async function yieldVellumIssuerLease(repositoryId: string, token: string) {
+  await prisma.$transaction(async transaction => {
+    await transaction.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(7824112)`;
+    await transaction.vellumIssuerLease.updateMany({
+      where: { key: LEASE_KEY, repositoryId, token },
+      data: { expiresAt: new Date(0) },
+    });
+    await transaction.vellumBackupClaim.updateMany({
+      where: { repositoryId, leaseToken: token }, data: { leaseToken: null },
+    });
+  });
+}
+
 export async function deferVellumBackupClaimPreparation(claim: VellumBackupClaim, token: string, code: string) {
   return prisma.$transaction(async transaction => {
     await transaction.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(7824112)`;
@@ -299,22 +315,47 @@ async function processLease(claim: VellumBackupClaim, token: string, configurati
   return reconcilePreparedVellumBackupClaim(current, token, client);
 }
 
+export async function discoverVellumBackupClaims(input: { userId?: string; afterId?: string } = {}) {
+  const configuration = vellumIssuerConfiguration();
+  if (!configuration.enabled) return { nextCursor: null, inspected: 0, queued: 0 };
+  const client = createTestnetClient();
+  // Keyset pagination must advance even when old anchors remain ineligible.
+  // A worker keeps this cursor between ticks and starts another sweep at the end.
+  const repositories = await prisma.repository.findMany({
+    where: { ...(input.userId ? { userId: input.userId } : {}),
+      ...(input.afterId ? { id: { gt: input.afterId } } : {}),
+      isPrivate: false, isBackedUp: true, vellumClaim: null,
+      user: { vellumIdentity: { is: { isPublic: true } } } },
+    select: { id: true, userId: true, githubRepoId: true }, orderBy: { id: 'asc' }, take: 21,
+  });
+  const page = repositories.slice(0, 20);
+  let queued = 0;
+  for (const repository of page) {
+    try {
+      if (await queueCandidate(repository.userId, repository.githubRepoId, configuration, client)) queued += 1;
+    } catch (error) {
+      // One legacy or temporarily unavailable anchor must not block other users.
+      // Eligible evidence is checked again on the next sweep; no invalid claim is created.
+      if (!(error instanceof VellumBackupEvidenceError)) throw error;
+    }
+  }
+  return { nextCursor: repositories.length > 20 ? page[page.length - 1].id : null,
+    inspected: page.length, queued };
+}
+
 export async function runVellumBackupClaimIssuance(input: { userId?: string; repository?: string } = {}) {
   const configuration = vellumIssuerConfiguration();
   if (!configuration.enabled) return { status: 'disabled' as const };
   const client = createTestnetClient();
   if (input.userId && input.repository) await queueCandidate(input.userId, input.repository, configuration, client);
-  if (input.userId && !input.repository) {
-    const repositories = await prisma.repository.findMany({ where: { userId: input.userId, isPrivate: false, isBackedUp: true, vellumClaim: null },
-      select: { githubRepoId: true }, orderBy: { updatedAt: 'asc' }, take: 20 });
-    for (const repository of repositories) {
-      try { await queueCandidate(input.userId, repository.githubRepoId, configuration, client); }
-      catch (error) {
-        if (!(error instanceof VellumBackupEvidenceError) || !['not_eligible', 'anchor_pending', 'service_unavailable', 'subject_changed'].includes(error.code)) throw error;
-      }
-    }
-  }
+  if (input.userId && !input.repository) await discoverVellumBackupClaims({ userId: input.userId });
   const leased = await acquireVellumIssuerLease();
   if (!leased) return { status: 'busy' as const };
-  return processLease(leased.claim, leased.token, configuration, client);
+  try {
+    return await processLease(leased.claim, leased.token, configuration, client);
+  } finally {
+    // Expiry is crash recovery only, not the normal confirmation polling interval.
+    // Token checks prevent an old worker from yielding a newer worker's lease.
+    await yieldVellumIssuerLease(leased.claim.repositoryId, leased.token);
+  }
 }

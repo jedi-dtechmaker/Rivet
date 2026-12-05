@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ccc } from '@ckb-ccc/connector-react';
-import { CheckCircle2, ExternalLink, Fingerprint, Link2, LoaderCircle, ShieldAlert, Unlink, Wallet } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Fingerprint, Link2, LoaderCircle, RefreshCw, ShieldAlert, Unlink, Wallet } from 'lucide-react';
 import { ActionDialog } from './ActionDialog';
 import { startVellumClaimReconciliation } from '@/lib/vellum-claim-reconciliation';
 import styles from './VellumIdentity.module.css';
 
 type Claim = {
   repositoryId: string;
+  subjectDid: string;
   repository: { fullName: string };
   status: string;
   transactionHash: string | null;
@@ -47,7 +48,7 @@ const claimLabel: Record<string, string> = {
 const activeClaimStatuses = new Set(['preparing', 'prepared', 'submitted']);
 const needsClaimReconciliation = (state: IdentityState) => state.claimIssuanceEnabled
   && (state.needsReconciliation || state.claims.some(claim => activeClaimStatuses.has(claim.status)));
-const publicIdentityConsent = 'Make this identity public on Rivet and allow Rivet to publish permanent Vellum claims for eligible public backups. Published claims cannot be removed, and already-prepared claims may still complete after you make the identity private.';
+const publicIdentityConsent = 'Make this identity public on Rivet and allow Rivet to publish permanent Vellum claims for eligible past and future public backups when claim issuance is enabled. Published claims cannot be removed, and already-prepared claims may still complete after you make the identity private.';
 
 export function VellumIdentity() {
   const { open } = ccc.useCcc();
@@ -57,6 +58,7 @@ export function VellumIdentity() {
   const [sharePublicly, setSharePublicly] = useState(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [checkingClaims, setCheckingClaims] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirmUnlink, setConfirmUnlink] = useState(false);
@@ -103,6 +105,30 @@ export function VellumIdentity() {
     const stop = startVellumClaimReconciliation(controller.signal, reconcileClaims);
     return () => { controller.abort(); stop(); };
   }, [reconcileClaims, shouldReconcileClaims]);
+
+  async function checkClaims() {
+    setError(''); setNotice('');
+    if (reconciliationInFlight.current) {
+      setNotice('A claim check is already running. Try again shortly.');
+      return;
+    }
+    reconciliationInFlight.current = true;
+    setCheckingClaims(true);
+    try {
+      if (state?.binding?.isPublic && state.claimIssuanceEnabled) {
+        await fetch('/api/user/vellum/claims', { method: 'POST' }).then(responseJson);
+      }
+      const latest = await refresh();
+      setNotice(needsClaimReconciliation(latest)
+        ? 'Claim status refreshed. Some backups are still pending; confirmation may take time.'
+        : 'Claim status refreshed.');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Claim status could not be refreshed. Please try again.');
+    } finally {
+      reconciliationInFlight.current = false;
+      setCheckingClaims(false);
+    }
+  }
 
   async function linkIdentity() {
     if (!signer) { await open(); return; }
@@ -190,10 +216,23 @@ export function VellumIdentity() {
       </div>
     </div>}
 
-    {!!state?.claims.length && <div className={styles.claims}>
-      <h3>Backup claims</h3>
+    {binding && state && <div className={styles.claims}>
+      <div className={styles.heading}>
+        <h3>Backup claims</h3>
+        <button type="button" className="btn btn--secondary" disabled={busy || checkingClaims} onClick={checkClaims}>
+          {checkingClaims ? <LoaderCircle size={14} className={styles.spinner} aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
+          {checkingClaims ? 'Checking…' : 'Check claim status'}
+        </button>
+      </div>
+      {!state.claimIssuanceEnabled && <p className={styles.muted}>Backup claim issuance is currently disabled on Rivet. You can link your identity now. If you make it public, eligible past and future public backups can receive permanent claims once issuance is enabled.</p>}
+      {state.claimIssuanceEnabled && !binding.isPublic && <p className={styles.muted}>This identity is private, so Rivet will not create new claims. Previously prepared claims may still complete.</p>}
+      {!state.claims.length && state.claimIssuanceEnabled && <p className={styles.muted}>No backup claims yet. Claims require a verified public identity and an eligible public repository backup.</p>}
+      {state.claims.some(claim => claim.subjectDid !== binding.did) && <p className={styles.muted}>Some backup claims belong to an earlier identity. Changing your linked identity does not move those claims.</p>}
       {state.claims.map(claim => <div className={styles.claim} key={claim.repositoryId}>
-        <span><strong>{claim.repository.fullName}</strong><small>{claimLabel[claim.status] || claim.status}</small></span>
+        <span><strong>{claim.repository.fullName}</strong><small>{claimLabel[claim.status] || claim.status}</small>
+          {claim.subjectDid !== binding.did && <small className={styles.claimIdentity}>Earlier identity: {claim.subjectDid}</small>}
+          {claim.status === 'review_required' && <small>Rivet needs to review this claim before it can continue.</small>}
+        </span>
         {claim.explorerUrl && <a href={claim.explorerUrl} target="_blank" rel="noreferrer" aria-label={`View ${claim.repository.fullName} claim transaction`}><ExternalLink size={16} aria-hidden="true" /></a>}
       </div>)}
     </div>}

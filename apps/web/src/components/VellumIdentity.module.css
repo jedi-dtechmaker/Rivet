@@ -192,6 +192,20 @@
   font-size: 10px;
 }
 
+.claimIdentity {
+  overflow-wrap: anywhere;
+}
+
+.claims > .heading {
+  justify-content: space-between;
+}
+
+.claims > .heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .claim a {
   color: var(--color-text-secondary);
 }

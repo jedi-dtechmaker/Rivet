@@ -18,6 +18,7 @@
     "cota:setup": "node scripts/setup-cota-records.mjs",
     "workers:setup": "node scripts/setup-worker-dispatch.mjs",
     "vellum:setup": "node scripts/setup-vellum.mjs",
+    "vellum:worker": "node --import tsx scripts/vellum-claims-worker.ts",
     "release:setup": "pnpm run identity:setup && pnpm run cota:setup && pnpm run workers:setup && pnpm run cota:manifest:setup && pnpm run vellum:setup"
   },
   "dependencies": {
