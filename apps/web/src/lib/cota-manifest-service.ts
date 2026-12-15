@@ -50,6 +50,7 @@ async function snapshotCheck(database: Prisma.TransactionClient, user: User, sna
 }
 
 async function currentManifest(user: User, binding: ManifestBinding, client: ccc.Client, token?: string, includeBackups = true) {
+  if (!user.githubId) throw new Error('Connect GitHub before preparing a CoTA manifest.');
   // Bootstrap the metadata pair with identity only. Legacy backup references
   // can be refreshed independently, then included in an owner-approved update.
   const repositories = includeBackups ? await repositoriesFor(user.id) : [];
@@ -79,6 +80,7 @@ async function currentManifest(user: User, binding: ManifestBinding, client: ccc
 }
 
 function bindingFor(user: User, enrollment: CotaManifestEnrollment): ManifestBinding {
+  if (!user.githubId) throw new Error('Connect GitHub before preparing a CoTA manifest.');
   const indexes = enrollment.tokenIndexes as unknown as [number, number];
   return { network: 'ckb-testnet', ownerLockHash: enrollment.ownerLockHash, issuerLockHash: enrollment.issuerLockHash,
     githubId: user.githubId, collectionId: enrollment.collectionId, indexes };

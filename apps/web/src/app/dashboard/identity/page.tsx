@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
+import { ConnectGitHub } from '@/components/ConnectGitHub';
 import { Fingerprint } from 'lucide-react';
 import { authOptions } from '@/lib/auth';
 import { WalletIdentity } from '@/components/WalletIdentity';
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: 'Developer identity · Rivet' };
 
 export default async function DeveloperIdentityPage() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) redirect('/api/auth/signin?callbackUrl=%2Fdashboard%2Fidentity');
+  if (!session) redirect('/signin');
+  if (!session.user?.id) return <div className={styles.page}><h1>Developer identity</h1><p>Connect GitHub to link your backup proofs to a wallet and create a developer passport.</p><ConnectGitHub callbackUrl="/dashboard/identity" /></div>;
 
   return (
     <div className={styles.page}>

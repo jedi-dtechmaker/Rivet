@@ -1,0 +1,8 @@
+.container { position: relative; display: flex; align-items: center; }
+.button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--color-border-hover); border-radius: 10px; background: var(--color-bg-secondary); color: var(--color-text-secondary); transition: color .15s, background .15s, border-color .15s; }
+.button:hover { color: var(--color-text-primary); background: var(--color-bg-elevated); border-color: #ffffff30; }
+.button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 4px; }
+.button:disabled { opacity: .5; cursor: wait; }
+.error { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1; width: 240px; padding: 12px; border: 1px solid #ef444435; border-radius: 9px; background: #160b0b; font-size: 11px; line-height: 1.7; color: #fb9292; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }

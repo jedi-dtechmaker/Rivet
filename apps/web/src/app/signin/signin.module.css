@@ -1,0 +1,17 @@
+.page { min-height: calc(100dvh - var(--header-height)); display: grid; place-items: center; padding: 48px 20px; }
+.card { width: min(100%, 450px); display: grid; gap: 23px; padding: 32px; border: 1px solid var(--color-border-hover); border-radius: 20px; background: linear-gradient(130deg, #ff550005, transparent 45%), #0c0c0d; box-shadow: 0 16px 60px #00000020; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.07em; }
+.brand > span:first-child { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: white; background: var(--color-brand-primary); font-size: 22px; }
+.brand .brandDot { color: var(--color-brand-primary); margin-left: -8px; }
+.heading { display: grid; gap: 12px; }
+.eyebrow { color: #f59663; font-size: 9px; font-weight: 500; letter-spacing: .14em; }
+.heading h1 { font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: -.045em; }
+.heading p { color: var(--color-text-secondary); font-size: 13px; line-height: 1.8; }
+.card .github { justify-content: center; font-size: 12px; min-height: 44px; }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--color-text-tertiary); font-size: 11px; }
+.divider::before, .divider::after { content: ''; height: 1px; flex: 1; background: var(--color-border-hover); }
+.footer { display: flex; align-items: flex-start; gap: 9px; border-top: 1px solid var(--color-border); padding-top: 17px; }
+.footer svg { color: var(--color-text-tertiary); flex-shrink: 0; margin-top: 3px; }
+.footer p { color: var(--color-text-tertiary); font-size: 10px; line-height: 1.8; }
+.error { color: #f69e9e; font-size: 12px; line-height: 1.8; }
+@media (max-width: 480px) { .page { padding: 28px 16px; } .card { padding: 24px 22px; gap: 21px; } .heading h1 { font-size: 27px; } }

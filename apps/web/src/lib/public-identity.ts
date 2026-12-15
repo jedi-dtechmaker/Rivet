@@ -9,7 +9,7 @@ import { verifyLivePassport } from './passport-service';
 export async function publicIdentity(username: string, client = createTestnetClient()) {
   if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) return null;
   const user = await prisma.user.findFirst({ where: { githubUsername: username, isProfilePublic: true }, include: { cotaManifestEnrollment: true, cotaRegistration: true } });
-  if (!user?.isProfilePublic || !user.ckbAddressVerifiedAt || user.cotaManifestEnrollment?.status !== 'claimed'
+  if (!user?.isProfilePublic || !user.githubId || !user.ckbAddressVerifiedAt || user.cotaManifestEnrollment?.status !== 'claimed'
     || user.cotaRegistration?.status !== 'confirmed' || user.cotaRegistration.address !== user.ckbAddress) return null;
   const proof = await exportManifestProof(user.githubId, client);
   const issuer = await manifestIssuer(client);

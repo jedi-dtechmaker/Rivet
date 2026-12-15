@@ -56,12 +56,13 @@ export default function DocsPage() {
     <section id="restore" className={styles.section}>
       <h2>Recover your repository</h2>
       <p>Open one of your backed-up repositories and use its restore controls. Browser restore requires a signed-in account authorized to access that backup. The Rivet CLI can also restore a new bare Git mirror on your computer.</p>
+      <p>Before you lose GitHub access, verify a recovery email in Settings or verify a JoyID wallet in Developer identity while signed in to the account that owns your backups. You can then sign in with a one-time email code or an ownership signature from that wallet and download recovery files from your saved backups. An email or wallet that was never verified on that account does not automatically find its backups.</p>
       <details className={styles.details}><summary>Local recovery with the Rivet CLI</summary><div>
         <p>Use Node.js 24+ and Git, then install a supplied Rivet CLI archive as described in the <a href="https://github.com/jedi-dtechmaker/Rivet/blob/main/packages/cli/README.md" target="_blank" rel="noreferrer">CLI guide</a>. Sign in once using a GitHub personal token for your registered Rivet account.</p>
         <pre><code>{`rivet login
 rivet restore owner/repository --target ./recovered.git
 git clone ./recovered.git ./working-copy`}</code></pre>
-        <p>For independent recovery, export a private recovery file with <code>rivet status owner/repository --proof-out /private/location/recovery.secret.json</code>. Keep it outside version control. With <code>--proof</code>, verification and restore use that file, CKB RPC, and the backup bundle without requiring Rivet sign-in or the original GitHub repository.</p>
+        <p>For independent recovery, download a recovery file from your dashboard or export one with <code>rivet status owner/repository --proof-out /private/location/recovery.secret.json</code>. It contains decryption keys, so keep it private and outside version control. With <code>--proof</code>, verification and restore use that file, CKB RPC, and an available encrypted backup bundle without requiring Rivet sign-in or the original GitHub repository. Keep a separate copy of the bundle if you need recovery without IPFS.</p>
         <p>Attribution restore uses <code>--mode attribution</code> with an email map and your signing key. It keeps an exact original copy and signs a complete commit mapping. The CLI guide explains independent mapping verification and its separate testnet anchor. Hosted rollout and live acceptance remain pending. Backups cover public history pushed to GitHub; local-only commits and working files are excluded.</p>
       </div></details>
     </section>

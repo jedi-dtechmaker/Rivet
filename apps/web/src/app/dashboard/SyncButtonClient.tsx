@@ -3,23 +3,28 @@
 import { useState, useTransition } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { syncGitHubRepos } from './actions';
+import styles from './SyncButtonClient.module.css';
 
 export function SyncButtonClient() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
 
   const handleSync = () => {
     setError('');
+    setStatus('Refreshing repositories…');
     startTransition(async () => {
-      try { await syncGitHubRepos(); }
-      catch { setError('Could not refresh repositories. Please retry.'); }
+      try { await syncGitHubRepos(); setStatus('Repositories refreshed.'); }
+      catch { setError('Could not refresh repositories. Please retry.'); setStatus(''); }
     });
   };
 
-  return (
-    <div><button type="button" className="btn btn--secondary" onClick={handleSync} disabled={isPending} aria-busy={isPending}>
-      <RefreshCw size={16} className={isPending ? 'spin' : ''} /> 
-      {isPending ? 'Refreshing…' : 'Refresh repositories'}
-    </button>{error && <p role="alert">{error}</p>}</div>
-  );
+  return <div className={styles.container}>
+    <button type="button" className={styles.button} onClick={handleSync} disabled={isPending}
+      aria-label={isPending ? 'Refreshing repositories' : 'Refresh repositories'} title="Refresh repositories" aria-busy={isPending}>
+      <RefreshCw size={17} strokeWidth={1.7} className={isPending ? 'spin' : ''} aria-hidden="true" />
+    </button>
+    <span role="status" className={styles.srOnly}>{status}</span>
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+  </div>;
 }

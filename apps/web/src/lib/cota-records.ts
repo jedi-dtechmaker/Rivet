@@ -81,7 +81,7 @@ export async function prepareRecords(githubId: string, client = createTestnetCli
     const records = new Map(oldRecords.map(entry => [entry.key, entry]));
     const identityKey = commitmentKey('developer');
     records.set(identityKey, { key: identityKey, record: {
-      kind: 'developer', version: 1, network: 'ckb-testnet', githubId: user.githubId,
+      kind: 'developer', version: 1, network: 'ckb-testnet', githubId,
       githubUsername: user.githubUsername || '', walletLockHash: owner.script.hash(),
     } });
     const repositories = await database.repository.findMany({ where: { userId: user.id, isBackedUp: true, isPrivate: false }, orderBy: { fullName: 'asc' } });
