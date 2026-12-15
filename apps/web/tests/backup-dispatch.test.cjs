@@ -3,12 +3,13 @@ const { afterEach, beforeEach, mock, test } = require('node:test');
 const { dispatchBackup, dispatchRestore } = require('../src/lib/backupDispatch.ts');
 const { prisma } = require('../src/lib/db.ts');
 
-const environmentNames = ['RIVET_REPO_OWNER', 'RIVET_REPO_NAME', 'RIVET_REPO_REF', 'NEXT_PUBLIC_APP_URL', 'GH_DISPATCH_TOKEN'];
-let savedEnvironment, savedUpdateMany;
+const environmentNames = ['RIVET_REPO_OWNER', 'RIVET_REPO_NAME', 'RIVET_REPO_REF', 'NEXT_PUBLIC_APP_URL', 'GH_DISPATCH_TOKEN', 'RIVET_DEDICATED_PILOT_REPO', 'RIVET_WORKER_SECRET', 'BACKUP_CALLBACK_SECRET'];
+let savedEnvironment, savedUpdateMany, queueInsert;
 
 beforeEach(() => {
+  queueInsert = mock.fn(async () => 1);
   mock.method(prisma, '$transaction', async callback => callback({
-    $queryRaw: async () => [], repository: { findFirst: async () => ({ userId: 'user-id', ckbCellOutpoint: null }) }, workerDispatch: { findFirst: async () => null, count: async () => 0, create: async () => ({}) },
+    $queryRaw: async () => [], $executeRaw: queueInsert, repository: { findFirst: async () => ({ userId: 'user-id', ckbCellOutpoint: null }) }, workerDispatch: { findFirst: async () => null, count: async () => 0, create: async () => ({}) },
   }));
   savedEnvironment = Object.fromEntries(environmentNames.map(name => [name, process.env[name]]));
   Object.assign(process.env, {
@@ -18,9 +19,19 @@ beforeEach(() => {
     NEXT_PUBLIC_APP_URL: 'https://rivet.example',
   });
   delete process.env.GH_DISPATCH_TOKEN;
+  delete process.env.RIVET_DEDICATED_PILOT_REPO;
   mock.method(console, 'error', () => {});
   savedUpdateMany = prisma.workerDispatch.updateMany;
   prisma.workerDispatch.updateMany = mock.fn(async () => ({ count: 1 }));
+});
+
+test('pilot repository queues a dedicated job without a GitHub workflow dispatch', async () => {
+  Object.assign(process.env, { RIVET_DEDICATED_PILOT_REPO: 'user/source', RIVET_WORKER_SECRET: 'w'.repeat(32), BACKUP_CALLBACK_SECRET: 'c'.repeat(32) });
+  const fetch = mock.method(globalThis, 'fetch', async () => { throw new Error('Pilot must not dispatch GitHub Actions'); });
+  const result = await dispatchBackup('user/source', 'user-id');
+  assert.equal(result.ok, true);
+  assert.equal(queueInsert.mock.callCount(), 1);
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 afterEach(() => {

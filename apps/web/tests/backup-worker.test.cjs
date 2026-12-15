@@ -40,5 +40,14 @@ test('real backup worker skips bundling, encryption, upload and broadcast for un
       assert.deepEqual(JSON.parse(await readFile(resultFile, 'utf8')), { jobId: 'fixture-job', repoFullName: 'owner/project',
         success: true, unchanged: true, ckbTxHash: transaction.hash(), snapshot });
     }
+    await writeFile(fixtureFile, JSON.stringify({ transaction: transaction.toHex(), resultFile, job, repoSize: 51201 }));
+    await assert.rejects(run(process.execPath, ['--experimental-test-module-mocks', '--import', resolve(__dirname, 'fixtures/unchanged-worker.mjs'),
+      resolve(__dirname, '../scripts/backup-worker.mjs')], { env: { ...process.env, REPO_FULL_NAME: 'owner/project', JOB_ID: 'fixture-job',
+      CALLBACK_URL: 'https://rivet.example/api/backup/callback', CALLBACK_SECRET: 'disposable-worker-secret', PINATA_JWT: 'disposable', TREASURY_PRIVATE_KEY: 'disposable',
+      RIVET_WORKER_TEST_FIXTURE: fixtureFile, RIVET_PILOT_MAX_REPOSITORY_KIB: '51200' } }), error => {
+      assert.doesNotMatch(error.stdout, /Cloning/);
+      return true;
+    });
+    assert.equal(JSON.parse(await readFile(resultFile, 'utf8')).success, false);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

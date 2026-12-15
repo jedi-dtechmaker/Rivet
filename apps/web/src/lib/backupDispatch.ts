@@ -165,6 +165,27 @@ export async function dispatchBackup(
     return { ok: false, status: 500, error: 'Workers are not configured on the server' };
   }
 
+  // The dedicated executor is an explicit single-repository pilot. All other
+  // repositories continue through the existing Actions workflow.
+  const pilot = process.env.RIVET_DEDICATED_PILOT_REPO;
+  if (pilot && isValidRepoFullName(pilot) && pilot.toLowerCase() === repoFullName.toLowerCase()) {
+    if (process.env.RIVET_WORKERS_ENABLED === 'false') return { ok: false, status: 503, error: 'Backup and restore workers are temporarily paused.' };
+    if (!userId) return { ok: false, status: 401, error: 'Sign in before starting a worker.' };
+    let secureUrl = false;
+    try { secureUrl = new URL(appUrl).protocol === 'https:'; } catch { /* invalid configuration */ }
+    if (!secureUrl || !process.env.RIVET_WORKER_SECRET || Buffer.byteLength(process.env.RIVET_WORKER_SECRET) < 32 || !process.env.BACKUP_CALLBACK_SECRET || Buffer.byteLength(process.env.BACKUP_CALLBACK_SECRET) < 32) return { ok: false, status: 503, error: 'The pilot worker is not configured.' };
+    const jobId = randomUUID();
+    try {
+      const quota = await reserveWorkerDispatch(userId, jobId, 'backup', { repository: repoFullName, previousOutpoint, ...options }, 'dedicated');
+      if (!quota.allowed) return { ok: false, status: 429, error: quota.error };
+      if (quota.existing) return { ok: true, jobId: quota.existing.id, startedAt: quota.existing.createdAt.toISOString(), coalesced: true };
+      return { ok: true, jobId, startedAt: new Date().toISOString() };
+    } catch {
+      console.error('[dispatch] Could not reserve a dedicated backup job');
+      return { ok: false, status: 503, error: 'Could not queue the pilot backup. Please retry shortly.' };
+    }
+  }
+
   return dispatchWorkflow({
     userId, kind: 'backup',
     backup: { repository: repoFullName, previousOutpoint, ...options },

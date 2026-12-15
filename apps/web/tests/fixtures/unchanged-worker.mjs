@@ -24,12 +24,16 @@ mock.module('pinata-web3', { namedExports: {
 } });
 globalThis.fetch = async (input, options = {}) => {
   const url = new URL(input);
-  if (url.href === 'https://api.github.com/repos/owner/project') return Response.json({ id: 1001, private: false, full_name: 'owner/project' });
+  if (url.href === 'https://api.github.com/repos/owner/project') return Response.json({ id: 1001, private: false, full_name: 'owner/project', size: fixture.repoSize ?? 1 });
   if (url.origin !== 'https://rivet.example' || options.headers['x-backup-secret'] !== 'disposable-worker-secret') throw new Error('Unexpected external request');
   if (url.pathname === '/api/backup/job' && options.method === 'GET') return Response.json(fixture.job);
   if (url.pathname === '/api/backup/job' && options.method === 'PATCH') return Response.json({ acknowledged: true });
   if (url.pathname === '/api/backup/callback' && options.method === 'POST') {
     const body = JSON.parse(options.body);
+    if (body.success === false) {
+      await writeFile(fixture.resultFile, JSON.stringify(body));
+      return Response.json({ acknowledged: true });
+    }
     if (body.success !== true || body.unchanged !== true || body.ckbTxHash !== transaction.hash()) throw new Error('Expected unchanged completion');
     await writeFile(fixture.resultFile, JSON.stringify(body));
     return Response.json({ acknowledged: true });
