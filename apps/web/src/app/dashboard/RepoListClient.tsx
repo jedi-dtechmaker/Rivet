@@ -17,10 +17,11 @@ import {
 } from 'lucide-react';
 import styles from './page.module.css';
 import { BackupButton } from '@/components/BackupButton';
+import { RecoveryDownloadButton } from '@/components/RecoveryDownloadButton';
 
 const ITEMS_PER_PAGE = 10;
 
-export default function RepoListClient({ repos }: { repos: any[] }) {
+export default function RepoListClient({ repos, canUseGithub = true }: { repos: any[]; canUseGithub?: boolean }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [activeFilter, setActiveFilter] = useState<'all' | 'secured' | 'pending'>('all');
@@ -83,7 +84,7 @@ export default function RepoListClient({ repos }: { repos: any[] }) {
             <strong className={styles.stat_value}>{value}</strong>
             <span className={styles.stat_hint}>
               {filter === 'all'
-                ? 'Your GitHub workspace'
+                ? canUseGithub ? 'Your GitHub workspace' : 'Your saved Rivet backups'
                 : filter === 'secured'
                   ? 'Saved and recoverable'
                   : 'Ready when you are'}
@@ -175,17 +176,18 @@ export default function RepoListClient({ repos }: { repos: any[] }) {
                   <span className={styles.savedLabel}>
                     <ShieldCheck size={13} aria-hidden="true" /> Saved {repo.lastBackup}
                   </span>
-                  {!repo.deletedOnGithub && !repo.isPrivate && (
+                  {repo.recoveryId && !repo.isPrivate && <RecoveryDownloadButton repositoryId={repo.recoveryId} />}
+                  {canUseGithub && !repo.deletedOnGithub && !repo.isPrivate && (
                     <BackupButton repoFullName={repo.fullName} refresh />
                   )}
                 </>
-              ) : !repo.isPrivate ? (
+              ) : canUseGithub && !repo.isPrivate ? (
                 <>
                   <span className={styles.readyLabel}>Give your code a backup.</span>
                   <BackupButton repoFullName={repo.fullName} />
                 </>
               ) : (
-                <span className={styles.readyLabel}>Private backups are coming later.</span>
+                <span className={styles.readyLabel}>{repo.isPrivate ? 'Private backups are coming later.' : 'Connect GitHub to start a new backup.'}</span>
               )}
             </div>
           </article>
@@ -199,7 +201,7 @@ export default function RepoListClient({ repos }: { repos: any[] }) {
           <p>
             {repos.length
               ? 'Try a different name or clear your filters.'
-              : 'Your GitHub repositories will appear here. Refresh the list after creating a repository.'}
+              : canUseGithub ? 'Your GitHub repositories will appear here. Refresh the list after creating a repository.' : 'No saved backups belong to this account yet. Connect GitHub to start backing up.'}
           </p>
           {repos.length > 0 && (
             <button

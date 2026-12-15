@@ -15,6 +15,10 @@ on:
         description: 'Unique job ID injected by the dispatcher'
         required: false
         type: string
+      callbackUrl:
+        description: 'Optional completion callback URL'
+        required: false
+        type: string
       ipfsCid:
         description: 'IPFS CID of the git bundle to restore'
         required: true
@@ -73,3 +77,13 @@ jobs:
           ENCRYPTION_IV: ${{ inputs.encryptionIv }}
           PINATA_JWT: ${{ secrets.PINATA_JWT }}
         run: node scripts/restore-worker.mjs
+
+      - name: Report successful restore
+        if: ${{ inputs.callbackUrl != '' }}
+        continue-on-error: true
+        env:
+          CALLBACK_URL: ${{ inputs.callbackUrl }}
+          CALLBACK_SECRET: ${{ secrets.BACKUP_CALLBACK_SECRET || secrets.NEXTAUTH_SECRET }}
+          JOB_ID: ${{ inputs.jobId }}
+          REPO_NAME: ${{ inputs.repoName }}
+        run: node apps/web/scripts/restore-notification.mjs

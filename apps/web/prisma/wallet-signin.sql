@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS "WalletSignInChallenge" (
+  "userId" TEXT PRIMARY KEY REFERENCES "User"("id") ON DELETE CASCADE,
+  "id" TEXT NOT NULL UNIQUE,
+  "address" TEXT NOT NULL,
+  "message" TEXT NOT NULL,
+  "expiresAt" TIMESTAMPTZ(3) NOT NULL,
+  "createdAt" TIMESTAMPTZ(3) NOT NULL
+);

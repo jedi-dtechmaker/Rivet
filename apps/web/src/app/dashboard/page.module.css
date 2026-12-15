@@ -588,3 +588,9 @@
     padding: 12px 10px;
   }
 }
+
+.recoveryNotice { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; margin-bottom: 24px; border: 1px solid #10b98124; border-radius: 12px; background: #10b98106; }
+.recoveryNotice strong { color: #88dab4; font-size: 13px; }
+.recoveryNotice p { max-width: 65ch; margin-top: 6px; color: var(--color-text-secondary); font-size: 12px; line-height: 1.8; }
+.recoveryNotice > button { flex-shrink: 0; font-size: 11px; }
+@media (max-width: 600px) { .recoveryNotice { flex-direction: column; align-items: flex-start; } }

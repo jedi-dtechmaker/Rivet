@@ -188,6 +188,8 @@ export async function dispatchRestore(opts: {
   encryptionKey?: string;
   encryptionIv?: string;
 }): Promise<DispatchResult> {
+  const appUrl = resolveAppUrl();
+  if (process.env.RIVET_NOTIFICATIONS_ENABLED === 'true' && !appUrl) return { ok: false, status: 503, error: 'Restore notifications are not configured.' };
   return dispatchWorkflow({
     userId: opts.userId, kind: 'restore',
     workflowFile: env('RIVET_RESTORE_WORKFLOW') || 'restore.yml',
@@ -195,6 +197,7 @@ export async function dispatchRestore(opts: {
       repoName: opts.repoName,
       ipfsCid: opts.ipfsCid,
       targetRepoName: opts.targetRepoName,
+      ...(process.env.RIVET_NOTIFICATIONS_ENABLED === 'true' && appUrl ? { callbackUrl: `${appUrl.replace(/\/$/, '')}/api/restore/callback` } : {}),
       // Must be the requesting user's token: the new repo belongs to them.
       githubToken: opts.sessionToken,
       encryptionKey: opts.encryptionKey ?? '',

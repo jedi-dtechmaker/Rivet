@@ -1,10 +1,15 @@
-.container { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--color-border-hover); color: var(--color-text-secondary); font-size: var(--text-sm); white-space: nowrap; }
-.toggle.active { color: #80dfa3; background: var(--color-success-bg); border-color: #397a5055; }
-.toggle:disabled { opacity: .6; cursor: wait; }
-.track { display: inline-flex; align-items: center; width: 30px; height: 18px; padding: 3px; border-radius: 99px; background: var(--color-bg-hover); }
-.track span { width: 12px; height: 12px; background: var(--color-text-secondary); border-radius: 50%; transition: transform .15s ease; }
-.active .track { background: #248555; }
-.active .track span { transform: translateX(12px); background: #fff; }
-.state { font-weight: 600; }
-.error { color: var(--color-error); font-size: var(--text-sm); flex-basis: 100%; }
+.container { min-width: 0; }
+.row { display: flex; align-items: center; gap: 14px; padding: 20px 0 0; border-top: 1px solid var(--color-border); }
+.copy { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.copy strong { font-size: 12px; font-weight: 500; }
+.copy p { max-width: 52ch; color: var(--color-text-tertiary); font-size: 11px; line-height: 1.8; }
+.state { color: var(--color-text-tertiary); font-size: 10px; }
+.toggle { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border-radius: 9px; }
+.toggle::before { content: ''; position: absolute; width: 36px; height: 21px; border: 1px solid #ffffff16; border-radius: 99px; background: #303034; transition: background .16s; }
+.toggle > span { position: absolute; left: 8px; width: 13px; height: 13px; border-radius: 50%; background: #d4d4d8; transition: transform .16s; }
+.active::before { background: var(--color-brand-primary); border-color: var(--color-brand-primary); }
+.active > span { transform: translateX(15px); background: white; }
+.toggle:disabled { opacity: .4; cursor: not-allowed; }
+.toggle:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 4px; }
+.error { display: block; margin-top: 12px; color: #fb9292; font-size: 11px; line-height: 1.7; }
+@media (prefers-reduced-motion: reduce) { .toggle::before, .toggle > span { transition: none; } }

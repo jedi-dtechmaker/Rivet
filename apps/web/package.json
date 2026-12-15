@@ -14,10 +14,13 @@
     "cota:issuer": "node --import tsx scripts/cota-manifest-issuer.ts",
     "cota:manifest:setup": "node scripts/setup-cota-manifest.mjs",
     "cota:manifest:verify": "node --import tsx scripts/verify-cota-manifest.ts",
+    "email-auth:setup": "node scripts/setup-email-auth.mjs",
+    "wallet-signin:setup": "node scripts/setup-wallet-signin.mjs",
     "identity:setup": "node scripts/setup-identity.mjs",
     "cota:setup": "node scripts/setup-cota-records.mjs",
     "workers:setup": "node scripts/setup-worker-dispatch.mjs",
     "analytics:setup": "node scripts/setup-analytics.mjs",
+    "notifications:setup": "node scripts/setup-notifications.mjs",
     "release:setup": "pnpm run identity:setup && pnpm run cota:setup && pnpm run workers:setup && pnpm run cota:manifest:setup"
   },
   "dependencies": {
@@ -32,6 +35,7 @@
     "merkletreejs": "^0.6.0",
     "next": "15.5.29",
     "next-auth": "^4.24.15",
+    "nodemailer": "^10.6.3",
     "pg": "^8.23.0",
     "pinata-web3": "^0.5.4",
     "react": "19.3.1",
@@ -40,6 +44,7 @@
   "devDependencies": {
     "@types/crypto-js": "^4.2.2",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

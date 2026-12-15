@@ -1,18 +1,16 @@
-import { DefaultSession } from "next-auth"
+import { DefaultSession } from 'next-auth';
 
-declare module "next-auth" {
-  /**
-   * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
-   */
+declare module 'next-auth' {
   interface Session {
-    user: DefaultSession['user'] & { id?: string }
+    user: DefaultSession['user'] & { id?: string; rivetUserId?: string; githubUsername?: string }
     accessToken?: string
   }
 }
-
-declare module "next-auth/jwt" {
-  /** Returned by the `jwt` callback and `getToken`, when using JWT sessions */
+declare module 'next-auth/jwt' {
   interface JWT {
     accessToken?: string
+    githubId?: string
+    rivetUserId?: string
+    githubUsername?: string
   }
 }

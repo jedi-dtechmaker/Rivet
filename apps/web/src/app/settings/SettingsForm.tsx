@@ -1,18 +1,31 @@
 'use client';
 
-import { useActionState } from 'react';
-import { CheckCircle2, LoaderCircle } from 'lucide-react';
+import { useActionState, useState } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight, Check, Eye, LoaderCircle, LockKeyhole, UserRound } from 'lucide-react';
 import { saveSettings } from './actions';
-import styles from '@/components/ContentPage.module.css';
-import formStyles from './page.module.css';
+import styles from './page.module.css';
 
-export function SettingsForm({ bio, isProfilePublic }: { bio: string; isProfilePublic: boolean }) {
+export function SettingsForm({ bio, isProfilePublic, username }: { bio: string; isProfilePublic: boolean; username?: string | null }) {
   const [result, action, pending] = useActionState(saveSettings, { error: '', saved: false });
-  return <form action={action} className={styles.section}>
-    <section className={styles.card}><h2>Your profile</h2><label htmlFor="profile-bio">Short bio</label><textarea id="profile-bio" name="bio" defaultValue={bio} maxLength={160} rows={3} className={formStyles.bio} placeholder="What are you building?" /><p>Up to 160 characters, shown on your public profile.</p></section>
-    <section className={styles.card}><h2>Profile visibility</h2><label className={formStyles.checkbox}><input type="checkbox" name="isProfilePublic" defaultChecked={isProfilePublic} /><span>Share my public profile</span></label><p>Allow others to browse your public repository backups and identity proofs. Private repositories stay out of public discovery.</p><details className={styles.details}><summary>What happens if I make my profile private?</summary><div><p>Rivet hides your profile’s backup listings and identity proof endpoint from public visitors, and excludes your records from Explore and public backup lookup. Transactions already published to CKB remain public on the blockchain.</p></div></details></section>
-    {result.error && <p role="alert" className={styles.error}>{result.error}</p>}
-    {result.saved && !pending && <span role="status" className={styles.status}><CheckCircle2 size={16} aria-hidden="true" /> Settings saved</span>}
-    <div className={styles.actions}><button type="submit" className="btn btn--primary" disabled={pending} aria-busy={pending}>{pending && <LoaderCircle size={16} className="spin" aria-hidden="true" />}{pending ? 'Saving…' : 'Save profile settings'}</button></div>
+  const [draftBio, setDraftBio] = useState(bio);
+  const [visible, setVisible] = useState(isProfilePublic);
+  return <form action={action} className={styles.card}>
+    <div className={styles.cardHeading}><span className={styles.iconTile}><UserRound size={18} aria-hidden="true" /></span><div><h3>Your public profile</h3><p>A little about you, shared on your terms.</p></div>{username && <Link href={`/${username}`} className={styles.textLink}>View profile <ArrowUpRight size={14} aria-hidden="true" /></Link>}</div>
+    <div className={styles.field}>
+      <label htmlFor="profile-bio">Short bio <span>Optional</span></label>
+      <textarea id="profile-bio" name="bio" value={draftBio} onChange={event => setDraftBio(event.target.value)} maxLength={160} rows={3} className={styles.bio} placeholder="What are you building? Tell us a little about yourself." aria-describedby="bio-help" />
+      <div className={styles.fieldHint}><p id="bio-help">Shown on your public profile.</p><span>{draftBio.length}/160</span></div>
+    </div>
+    <label className={styles.settingRow}>
+      <span className={styles.rowIcon}>{visible ? <Eye size={18} aria-hidden="true" /> : <LockKeyhole size={18} aria-hidden="true" />}</span>
+      <span className={styles.rowCopy}><strong>Public profile</strong><span>Let others discover your public backups and developer identity.</span></span>
+      <input className={styles.switch} role="switch" type="checkbox" name="isProfilePublic" checked={visible} onChange={event => setVisible(event.target.checked)} />
+    </label>
+    {!visible && <p className={styles.privacyNote}><LockKeyhole size={14} aria-hidden="true" /> Your profile and backup listings are hidden from public discovery. Published CKB transactions remain public.</p>}
+    <div className={styles.cardFooter}>
+      <div aria-live="polite">{result.error ? <p role="alert" className={styles.error}>{result.error}</p> : result.saved && !pending ? <span className={styles.saved}><Check size={14} aria-hidden="true" /> Profile saved</span> : <span className={styles.subtle}>Make it yours. You can always change it later.</span>}</div>
+      <button type="submit" className="btn btn--primary" disabled={pending} aria-busy={pending}>{pending && <LoaderCircle size={14} className="spin" aria-hidden="true" />}{pending ? 'Saving…' : 'Save changes'}</button>
+    </div>
   </form>;
 }

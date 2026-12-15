@@ -134,8 +134,8 @@ export function Header() {
           {!isGithubLinked ? (
             <button
               className={styles['header__connect-btn']}
-              onClick={() => signIn('github')}
-              aria-label="Sign in with GitHub"
+              onClick={() => signIn()}
+              aria-label="Sign in"
             >
               <LogIn size={16} />
               <span className={styles['header__connect-btn-text']}>Sign In</span>
@@ -170,9 +170,9 @@ export function Header() {
                 <div className={styles.user_dropdown}>
                   <div className={styles.dropdown_header}>
                     <div className={styles.wallet_info}>
-                      <span className={styles.wallet_label}>GitHub Account</span>
+                      <span className={styles.wallet_label}>{session?.user?.id ? 'GitHub Account' : 'Rivet Account'}</span>
                       <span className={styles.wallet_address}>
-                        @{session?.user?.name || session?.user?.email?.split('@')[0]}
+                        {session?.user?.id ? `@${session.user.githubUsername || session.user.name || ''}` : session?.user?.email}
                       </span>
                     </div>
                   </div>
@@ -181,15 +181,16 @@ export function Header() {
                     <User size={14} /> Dashboard
                   </Link>
 
-                  <a 
-                    href={`https://github.com/${session?.user?.name || ''}`} 
+                  {session?.user?.githubUsername && <a
+                    href={`https://github.com/${session.user.githubUsername}`}
                     target="_blank" 
                     rel="noreferrer" 
                     className={styles.dropdown_item}
                     onClick={() => setIsDropdownOpen(false)}
                   >
                     <Github size={14} /> GitHub Profile <ExternalLink size={12} style={{ marginLeft: 'auto', opacity: 0.5 }} />
-                  </a>
+                  </a>}
+                  {!session?.accessToken && <button onClick={() => signIn('github', { callbackUrl: '/dashboard' })} className={styles.dropdown_item}><Github size={14} /> Connect GitHub</button>}
 
                   <Link href="/settings" className={styles.dropdown_item} onClick={() => setIsDropdownOpen(false)}>
                     <Settings size={14} /> Settings

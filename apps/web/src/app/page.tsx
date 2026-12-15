@@ -43,6 +43,7 @@ export default function Home() {
           <button onClick={handleConnect} className={styles['hero__cta-primary']}>
             {session ? 'Go to Dashboard' : 'Sign in with GitHub'} <ArrowRight size={18} />
           </button>
+          {!session && <Link href="/signin" className={styles['hero__cta-secondary']}>Continue with email</Link>}
           <a href="#how-it-works" className={styles['hero__cta-secondary']}>
             How it works
           </a>
@@ -78,10 +79,10 @@ export default function Home() {
 
       <section className={styles.features} id="features">
         <div className={styles.features__header}>
-          <div className={styles.features__label}>The Platform</div>
-          <h2 className={styles.features__title}>Censorship-Resistant Code</h2>
+          <div className={styles.features__label}>Built for your code</div>
+          <h2 className={styles.features__title}>Keep your history within reach</h2>
           <p className={styles.features__subtitle}>
-            Rivet gives you the convenience of centralized platforms with the security and sovereignty of Web3.
+            Back up your repositories, check their proofs, and prepare for recovery—all in one place.
           </p>
         </div>
 
@@ -92,7 +93,7 @@ export default function Home() {
             </div>
             <h3 className={styles['feature-card__title']}>IPFS Mirrors</h3>
             <p className={styles['feature-card__description']}>
-              Rivet mirrors your repository and stores a Git bundle through IPFS, including its commits, branches, and tags.
+              Save a Git bundle through IPFS, including your repository’s commits, branches, and tags.
             </p>
           </div>
 
@@ -102,7 +103,7 @@ export default function Home() {
             </div>
             <h3 className={styles['feature-card__title']}>CKB Anchors</h3>
             <p className={styles['feature-card__description']}>
-              A commitment to your backup’s commit set is recorded on CKB testnet, giving you a blockchain checkpoint for that snapshot.
+              Record a commitment to your backup’s commit set on CKB testnet, so you can verify that snapshot later.
             </p>
           </div>
 
@@ -112,7 +113,7 @@ export default function Home() {
             </div>
             <h3 className={styles['feature-card__title']}>Recovery Tools</h3>
             <p className={styles['feature-card__description']}>
-              Recover saved Git history through repository restore controls or the source CLI. Exact local restore is available; attribution remapping is in development.
+              Restore saved Git history through Rivet or the source CLI. Exact local restore is available; attribution remapping is in development.
             </p>
           </div>
 
@@ -122,7 +123,7 @@ export default function Home() {
             </div>
             <h3 className={styles['feature-card__title']}>Sovereign Passport</h3>
             <p className={styles['feature-card__description']}>
-              Optionally mint a Spore developer passport owned by your JoyID wallet. It records your verified identity snapshot on CKB testnet.
+              Optionally mint a developer passport owned by your JoyID wallet, with your verified identity snapshot on CKB testnet.
             </p>
           </div>
 
@@ -130,9 +131,9 @@ export default function Home() {
             <div className={`${styles['feature-card__icon']} ${styles['feature-card__icon--view']}`}>
               <Github size={24} />
             </div>
-            <h3 className={styles['feature-card__title']}>Familiar Web UI</h3>
+            <h3 className={styles['feature-card__title']}>Browse Your Code</h3>
             <p className={styles['feature-card__description']}>
-              Browse your backed-up code, files, and commits through our beautiful web interface, just like you would on GitHub.
+              Browse the files and commits in your backed-up repositories from Rivet.
             </p>
           </div>
 
@@ -142,7 +143,7 @@ export default function Home() {
             </div>
             <h3 className={styles['feature-card__title']}>Public Verification</h3>
             <p className={styles['feature-card__description']}>
-              Look up public backup anchors and inspect developer identity proofs. Check what a proof establishes before relying on it.
+              Look up public backup anchors and inspect developer identity proofs.
             </p>
           </div>
         </div>
