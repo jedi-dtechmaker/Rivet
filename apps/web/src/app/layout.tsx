@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Sidebar } from '@/components/Sidebar';
+import { vellumFeatureEnabled } from '@/lib/vellum-feature';
 
 export default async function RootLayout({
   children,
@@ -50,7 +51,7 @@ export default async function RootLayout({
         <Providers session={session}>
           <Header />
           <div style={{ display: 'flex', paddingTop: 'var(--header-height)' }}>
-            <Sidebar />
+            <Sidebar vellumEnabled={vellumFeatureEnabled()} />
             <main id="main-content" tabIndex={-1} style={{ flex: 1, minWidth: 0, overflowX: 'hidden' }}>
               {children}
             </main>

@@ -6,7 +6,7 @@ The integration is optional and disabled by default. `RIVET_VELLUM_ENABLED=true`
 
 ## Identity linking
 
-The identity page accepts a canonical active `did:ckb`. Rivet resolves the live DID controller and creates a five-minute challenge containing the deployment origin, immutable GitHub account ID, DID, controller lock hash, random nonce, and expiry. The connected controller wallet signs that exact message. Rivet resolves the DID again, rejects controller rotation, verifies both the message signature and controller lock, and consumes the challenge once.
+The optional Vellum sidebar page (`/dashboard/vellum`) accepts a canonical active `did:ckb`. Rivet resolves the live DID controller and creates a five-minute challenge containing the deployment origin, immutable GitHub account ID, DID, controller lock hash, random nonce, and expiry. The connected controller wallet signs that exact message. Rivet resolves the DID again, rejects controller rotation, verifies both the message signature and controller lock, and consumes the challenge once.
 
 A DID can belong to only one Rivet account. Relinking requires a fresh controller proof. Public display and backup claim issuance require an explicit public opt-in. Public sharing also opts eligible historical public backups into permanent claims. Making the binding private or unlinking it stops new claim records from being created; it cannot cancel an exact transaction already prepared for safe retry or remove a Claim Cell already published on-chain.
 
@@ -75,7 +75,7 @@ pnpm --filter @rivet/web vellum:worker --once
 
 When issuance is disabled, either command exits successfully without opening the database. Invalid enabled configuration or a failed `--once` run exits nonzero. The continuous worker logs a generic failure and retries on its next tick; it never prints raw provider errors or secrets. Monitor its process health and persisted claim statuses, especially records requiring review.
 
-The worker retries anchors that have not reached `RIVET_VELLUM_MIN_CONFIRMATIONS`, including when a deployment requires more than one confirmation. It also discovers eligible historical public backups after a user opts in. Claims continue progressing without keeping the identity page open.
+The worker retries anchors that have not reached `RIVET_VELLUM_MIN_CONFIRMATIONS`, including when a deployment requires more than one confirmation. It also discovers eligible historical public backups after a user opts in. Claims continue progressing without keeping the Vellum page open.
 
 ## Rollout and acceptance
 
@@ -83,4 +83,4 @@ Start with `RIVET_VELLUM_ENABLED="false"` and `RIVET_VELLUM_ISSUER_ENABLED="fals
 
 Apply Rivet's database setup, configure the scheduled or supervised worker, and verify a disabled worker run. Then coordinate activation of the worker and web deployment using the same funded issuer configuration. A disabled continuous worker exits, so start or restart its supervised process when enabling issuance.
 
-After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the identity page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks do not invoke Vellum. The worker discovers eligible backups independently; authenticated retry requests can also reconcile claims. If the worker is stopped, backups still complete and claims can be discovered when it resumes.
+After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the Vellum page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks do not invoke Vellum. The worker discovers eligible backups independently; authenticated retry requests can also reconcile claims. If the worker is stopped, backups still complete and claims can be discovered when it resumes.

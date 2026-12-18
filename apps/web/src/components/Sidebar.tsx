@@ -40,7 +40,7 @@ const groups = [
   },
 ];
 
-export function Sidebar() {
+export function Sidebar({ vellumEnabled = false }: { vellumEnabled?: boolean }) {
   const { wallet } = ccc.useCcc();
   const { data: session } = useSession();
   const { isSidebarOpen, setSidebarOpen } = useSidebar();
@@ -48,6 +48,11 @@ export function Sidebar() {
   const sidebar = useRef<HTMLElement>(null);
   const visible = (!!wallet || !!session) && !['/', '/about', '/explore', '/docs'].includes(pathname);
   const name = session?.user?.name || 'Your workspace';
+  const navigationGroups = vellumEnabled
+    ? groups.map((group) => group.label === 'Workspace'
+      ? { ...group, items: [...group.items, { label: 'Vellum (optional)', icon: Fingerprint, href: '/dashboard/vellum' }] }
+      : group)
+    : groups;
 
   useEffect(() => {
     if (!isSidebarOpen || !visible) return;
@@ -142,7 +147,7 @@ export function Sidebar() {
           <span className={styles.connectionDot} aria-hidden="true" />
         </div>
         <nav className={styles.nav} aria-label="Your account">
-          {groups.map((group) => (
+          {navigationGroups.map((group) => (
             <div className={styles.navGroup} key={group.label}>
               <p className={styles.groupLabel}>{group.label}</p>
               {group.items.map(({ label, href, icon: Icon }) => (
