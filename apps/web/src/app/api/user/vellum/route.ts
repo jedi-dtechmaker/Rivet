@@ -1,3 +1,4 @@
+import { vellumFeatureEnabled } from '@/lib/vellum-feature';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { Prisma } from '@prisma/client';
@@ -26,6 +27,7 @@ function verifyOrigin(req: NextRequest) {
 }
 
 export async function GET() {
+  if (!vellumFeatureEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const user = await account();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
@@ -36,6 +38,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!vellumFeatureEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const user = await account();
   if (!user) return NextResponse.json({ error: 'Sign in with GitHub first.' }, { status: 401 });
   const originError = verifyOrigin(req);
@@ -57,6 +60,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!vellumFeatureEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const user = await account();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const originError = verifyOrigin(req);
@@ -77,6 +81,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!vellumFeatureEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const user = await account();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const originError = verifyOrigin(req);

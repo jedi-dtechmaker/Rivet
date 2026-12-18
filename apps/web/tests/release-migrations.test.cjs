@@ -49,7 +49,7 @@ test('release setup upgrades a legacy schema twice without losing users or backu
   }
 });
 
-test('release setup completes a fresh Prisma schema and remains repeatable', { skip: !process.env.RIVET_TEST_DATABASE_URL }, async () => {
+test('release and optional Vellum setup complete a fresh Prisma schema and remain repeatable', { skip: !process.env.RIVET_TEST_DATABASE_URL }, async () => {
   const { PrismaClient } = require('@prisma/client');
   const client = new PrismaClient({ datasources: { db: { url: process.env.RIVET_TEST_DATABASE_URL } } });
   const schema = `fresh_${randomUUID().replaceAll('-', '')}`;
@@ -62,9 +62,11 @@ test('release setup completes a fresh Prisma schema and remains repeatable', { s
       cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
     });
     for (let attempt = 0; attempt < 2; attempt++) {
-      execFileSync('pnpm', ['run', 'release:setup'], {
-        cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
-      });
+      for (const script of ['release:setup', 'vellum:setup']) {
+        execFileSync('pnpm', ['run', script], {
+          cwd: webRoot, env: { ...process.env, DATABASE_URL: url.toString() }, stdio: 'pipe', timeout: 30000,
+        });
+      }
     }
     const constraints = await client.$queryRawUnsafe(
       'SELECT constraint_name FROM information_schema.table_constraints WHERE constraint_schema = $1', schema,

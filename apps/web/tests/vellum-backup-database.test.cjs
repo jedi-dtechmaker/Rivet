@@ -72,7 +72,7 @@ test('PostgreSQL serializes Rivet claim issuance and enforces one durable claim 
     // Exercise the production runner across two real DB records without a
     // browser, advancing time, or broadcasting any real transaction.
     const { ccc } = require('@ckb-ccc/core');
-    const keys = ['RIVET_VELLUM_ISSUER_ENABLED', 'RIVET_VELLUM_ISSUER_DID',
+    const keys = ['RIVET_VELLUM_ENABLED', 'RIVET_VELLUM_ISSUER_ENABLED', 'RIVET_VELLUM_ISSUER_DID',
       'RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY', 'RIVET_VELLUM_MIN_CONFIRMATIONS'];
     const originalEnvironment = Object.fromEntries(keys.map(key => [key, process.env[key]]));
     const transactions = new Map();
@@ -80,7 +80,7 @@ test('PostgreSQL serializes Rivet claim issuance and enforces one durable claim 
     const observed = new Map();
     try {
       Object.assign(process.env, {
-        RIVET_VELLUM_ISSUER_ENABLED: 'true', RIVET_VELLUM_ISSUER_DID: base.issuerDid,
+        RIVET_VELLUM_ENABLED: 'true', RIVET_VELLUM_ISSUER_ENABLED: 'true', RIVET_VELLUM_ISSUER_DID: base.issuerDid,
         RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY: `0x${'66'.repeat(32)}`, RIVET_VELLUM_MIN_CONFIRMATIONS: '1',
       });
       for (const [index, repository] of repositories.entries()) {

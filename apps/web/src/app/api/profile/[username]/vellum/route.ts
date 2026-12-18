@@ -1,7 +1,9 @@
+import { vellumFeatureEnabled } from '@/lib/vellum-feature';
 import { NextResponse } from 'next/server';
 import { getPublicVellumIdentity } from '@/lib/vellum-identity';
 
 export async function GET(_request: Request, context: { params: Promise<{ username: string }> }) {
+  if (!vellumFeatureEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const { username } = await context.params;
   try {
     const identity = await getPublicVellumIdentity(username);

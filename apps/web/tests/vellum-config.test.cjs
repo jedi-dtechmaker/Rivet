@@ -4,13 +4,14 @@ const { RIVET_BACKUP_SCHEMA_HASH, RIVET_BACKUP_SCHEMA_ID, vellumIssuerConfigurat
 
 test('Vellum claim issuance is disabled unless explicitly and completely configured', () => {
   assert.deepEqual(vellumIssuerConfiguration({}), { enabled: false });
+  assert.deepEqual(vellumIssuerConfiguration({ RIVET_VELLUM_ISSUER_ENABLED: 'true' }), { enabled: false });
   assert.deepEqual(vellumIssuerConfiguration({ RIVET_VELLUM_ISSUER_ENABLED: 'false' }), { enabled: false });
-  assert.throws(() => vellumIssuerConfiguration({ RIVET_VELLUM_ISSUER_ENABLED: 'true' }), /issuer DID/);
-  assert.throws(() => vellumIssuerConfiguration({ RIVET_VELLUM_ISSUER_ENABLED: 'sometimes' }), /true or false/);
+  assert.throws(() => vellumIssuerConfiguration({ RIVET_VELLUM_ENABLED: 'true', RIVET_VELLUM_ISSUER_ENABLED: 'true' }), /issuer DID/);
+  assert.throws(() => vellumIssuerConfiguration({ RIVET_VELLUM_ENABLED: 'true', RIVET_VELLUM_ISSUER_ENABLED: 'sometimes' }), /true or false/);
 });
 
 test('enabled issuer configuration validates the DID, private credential, and confirmation depth', () => {
-  const base = { RIVET_VELLUM_ISSUER_ENABLED: 'true', RIVET_VELLUM_ISSUER_DID: 'did:ckb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  const base = { RIVET_VELLUM_ENABLED: 'true', RIVET_VELLUM_ISSUER_ENABLED: 'true', RIVET_VELLUM_ISSUER_DID: 'did:ckb:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY: `0x${'AB'.repeat(32)}`, RIVET_VELLUM_MIN_CONFIRMATIONS: '6' };
   assert.deepEqual(vellumIssuerConfiguration(base), { enabled: true, issuerDid: base.RIVET_VELLUM_ISSUER_DID,
     issuerPrivateKey: base.RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY.toLowerCase(), minimumConfirmations: 6 });

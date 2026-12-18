@@ -2,7 +2,7 @@
 
 Rivet can link one controller-verified `did:ckb` identity to a GitHub account, show that identity's current Vellum reputation on a public profile, and issue one `rivet.repository-backup.v1` Claim Cell for each eligible public repository backup.
 
-The integration is optional. Repository backup and recovery do not depend on Vellum, and a Vellum RPC, reputation API, or issuer failure cannot change a successful backup into a failed one.
+The integration is optional and disabled by default. `RIVET_VELLUM_ENABLED=true` enables the identity interface and API; without it, the interface stays hidden, public profiles do not request Vellum data, and claim issuance is disabled even if issuer credentials exist. Repository backup and recovery do not depend on Vellum, and a Vellum RPC, reputation API, or issuer failure cannot change a successful backup into a failed one.
 
 ## Identity linking
 
@@ -37,11 +37,12 @@ Install the additive tables before enabling the UI in a deployment:
 pnpm --filter @rivet/web vellum:setup
 ```
 
-`release:setup` also includes this migration. It preserves existing users, repositories, backups, identity records, and signed transactions. For tables created by `prisma db push`, it adds the missing CHECK constraints when all expected columns, keys, and indexes are present and none of those CHECK constraints have been installed. Existing rows must satisfy the constraints. It refuses an incomplete or partially constrained Vellum schema so an interrupted or unexpected schema requires inspection.
+Run this setup explicitly for each intended database; the ordinary `release:setup` does not run the Vellum migration. The setup is additive and was tested against a disposable database with sample users and backup records. For tables created by `prisma db push`, it adds the missing CHECK constraints when all expected columns, keys, and indexes are present and none of those CHECK constraints have been installed. Existing rows must satisfy the constraints. It refuses an incomplete or partially constrained Vellum schema so an interrupted or unexpected schema requires inspection.
 
-Identity linking and reputation reads do not require issuer credentials. Claim issuance remains disabled unless every issuer value is set:
+Set `RIVET_VELLUM_ENABLED=true` on the intended deployment only after the Vellum tables are installed. Identity linking and reputation reads do not require issuer credentials. Claim issuance also requires every issuer value below:
 
 ```dotenv
+RIVET_VELLUM_ENABLED="true"
 RIVET_VELLUM_ISSUER_ENABLED="true"
 RIVET_VELLUM_ISSUER_DID="did:ckb:..."
 RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY="0x..."
@@ -78,7 +79,7 @@ The worker retries anchors that have not reached `RIVET_VELLUM_MIN_CONFIRMATIONS
 
 ## Rollout and acceptance
 
-The Rivet changes can be merged while `RIVET_VELLUM_ISSUER_ENABLED="false"`. Keep issuance disabled until the companion Vellum PR #81's schema registration is merged and available in the target Vellum deployment. Issuing a claim does not automatically grant reputation credit: Vellum must separately configure trust in the Rivet issuer and scoring for this schema.
+Start with `RIVET_VELLUM_ENABLED="false"` and `RIVET_VELLUM_ISSUER_ENABLED="false"`. Test migrations and identity linking on an isolated staging deployment before enabling identity in production. Keep issuance disabled until the companion Vellum PR #81's schema registration is merged and available in the target Vellum deployment, repository visibility is revalidated safely at issuance, and claim handling during account or repository deletion is tested. Issuing a claim does not automatically grant reputation credit: Vellum must separately configure trust in the Rivet issuer and scoring for this schema.
 
 Apply Rivet's database setup, configure the scheduled or supervised worker, and verify a disabled worker run. Then coordinate activation of the worker and web deployment using the same funded issuer configuration. A disabled continuous worker exits, so start or restart its supervised process when enabling issuance.
 

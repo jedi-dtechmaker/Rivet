@@ -9,6 +9,7 @@ import ProfileRepoListClient from './ProfileRepoListClient';
 import { PublicIdentity } from '@/components/PublicIdentity';
 import { PublicVellumBadge, PublicVellumIdentity, PublicVellumProvider } from '@/components/PublicVellumIdentity';
 import CopyAddressClient from './CopyAddressClient';
+import { vellumFeatureEnabled } from '@/lib/vellum-feature';
 
 export default async function PublicProfilePage({ params: pendingParams }: { params: Promise<{ username: string }> }) {
   const params = await pendingParams;
@@ -51,7 +52,7 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
     : `https://github.com/${params.username}.png`;
 
   return (
-    <PublicVellumProvider username={params.username} enabled={user.isProfilePublic}>
+    <PublicVellumProvider username={params.username} enabled={user.isProfilePublic && vellumFeatureEnabled()}>
     <div className={styles.profile_container}>
       
       {/* Profile Header */}
@@ -101,7 +102,7 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
       </div>
 
       {user.isProfilePublic && <PublicIdentity username={params.username} />}
-      {user.isProfilePublic && <PublicVellumIdentity />}
+      {user.isProfilePublic && vellumFeatureEnabled() && <PublicVellumIdentity />}
 
       {/* Repositories Section */}
       <div className={styles.repos_section}>

@@ -1,3 +1,4 @@
+import { vellumFeatureEnabled } from './vellum-feature';
 import { ccc } from '@ckb-ccc/core';
 import { argsToDid, didToArgs } from '@ckb-ccc/did-ckb';
 import type { ClaimScriptConfigLike } from '@usevellum/sdk';
@@ -32,6 +33,7 @@ export type VellumIssuerConfiguration = { enabled: false } | {
 export class VellumConfigurationError extends Error {}
 
 export function vellumIssuerConfiguration(environment: Environment = process.env): VellumIssuerConfiguration {
+  if (!vellumFeatureEnabled(environment)) return { enabled: false };
   const enabled = environment.RIVET_VELLUM_ISSUER_ENABLED?.trim();
   if (!enabled || enabled === 'false' || enabled === '0') return { enabled: false };
   if (enabled !== 'true' && enabled !== '1') {

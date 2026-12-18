@@ -38,6 +38,7 @@ afterEach(() => {
 });
 
 function enableIssuer() {
+  process.env.RIVET_VELLUM_ENABLED = 'true';
   process.env.RIVET_VELLUM_ISSUER_ENABLED = 'true';
   process.env.RIVET_VELLUM_ISSUER_DID = argsToDid(`0x${'22'.repeat(20)}`);
   process.env.RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY = `0x${'33'.repeat(32)}`;
