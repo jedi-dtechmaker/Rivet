@@ -49,9 +49,9 @@ export default async function RootLayout({
       <body>
         <a href="#main-content" className="skip-link">Skip to content</a>
         <Providers session={session}>
-          <Header />
+          <Header vellumEnabled={vellumFeatureEnabled()} />
           <div style={{ display: 'flex', paddingTop: 'var(--header-height)' }}>
-            <Sidebar vellumEnabled={vellumFeatureEnabled()} />
+            <Sidebar />
             <main id="main-content" tabIndex={-1} style={{ flex: 1, minWidth: 0, overflowX: 'hidden' }}>
               {children}
             </main>

@@ -6,7 +6,7 @@ The integration is optional and disabled by default. `RIVET_VELLUM_ENABLED=true`
 
 ## Identity linking
 
-The optional Vellum sidebar page (`/dashboard/vellum`) accepts a canonical active `did:ckb`. Rivet resolves the live DID controller and creates a five-minute challenge containing the deployment origin, immutable GitHub account ID, DID, controller lock hash, random nonce, and expiry. The connected controller wallet signs that exact message. Rivet resolves the DID again, rejects controller rotation, verifies both the message signature and controller lock, and consumes the challenge once.
+The optional Vellum page, available from the account menu, (`/dashboard/vellum`) accepts a canonical active `did:ckb`. Rivet resolves the live DID controller and creates a five-minute challenge containing the deployment origin, immutable GitHub account ID, DID, controller lock hash, random nonce, and expiry. The connected controller wallet signs that exact message. Rivet resolves the DID again, rejects controller rotation, verifies both the message signature and controller lock, and consumes the challenge once.
 
 A DID can belong to only one Rivet account. Relinking requires a fresh controller proof. Public display and backup claim issuance require an explicit public opt-in. Public sharing also opts eligible historical public backups into permanent claims. Making the binding private or unlinking it stops new claim records from being created; it cannot cancel an exact transaction already prepared for safe retry or remove a Claim Cell already published on-chain.
 

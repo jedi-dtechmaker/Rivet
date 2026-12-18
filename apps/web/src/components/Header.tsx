@@ -3,13 +3,13 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Shield, Github, LogIn, LogOut, User, Settings, ExternalLink, Menu, X } from 'lucide-react';
+import { Shield, Github, LogIn, LogOut, User, Settings, ExternalLink, Menu, X, Fingerprint } from 'lucide-react';
 import { ccc } from '@ckb-ccc/connector-react';
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { useSidebar } from '@/contexts/SidebarContext';
 import styles from './Header.module.css';
 
-export function Header() {
+export function Header({ vellumEnabled = false }: { vellumEnabled?: boolean }) {
   const { wallet, open, disconnect } = ccc.useCcc();
   const { data: session, status } = useSession();
   const { toggleSidebar, isSidebarOpen } = useSidebar();
@@ -219,6 +219,11 @@ export function Header() {
                   <Link href="/dashboard/identity" className={styles.dropdown_item} onClick={() => setIsDropdownOpen(false)}>
                     <Shield size={14} /> Developer identity
                   </Link>
+                  {vellumEnabled && (
+                    <Link href="/dashboard/vellum" className={styles.dropdown_item} onClick={() => setIsDropdownOpen(false)}>
+                      <Fingerprint size={14} /> Connect Vellum (optional)
+                    </Link>
+                  )}
                   
                   <div style={{ borderTop: '1px solid var(--color-border)', margin: '4px 0' }}></div>
 
