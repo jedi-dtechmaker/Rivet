@@ -27,7 +27,7 @@ The payload contains:
 
 Before reserving a claim, Rivet verifies that the repository and linked identity are public, the DID controller is unchanged, the GitHub IDs are canonical decimal IDs, the saved transaction is committed at the expected outpoint, and the output contains a matching v2 anchor. Private repository contents, encryption material, GitHub credentials, IPFS credentials, and recovery secrets never enter the claim.
 
-The database enforces one issuance record per repository. A cryptographic nonce and exact payload are persisted before preparation. Rivet then persists the exact signed transaction and its hash before broadcasting it. Retries reuse those bytes. A database-backed issuer lease serializes transaction preparation and broadcast so concurrent backup callbacks cannot race the issuer's capacity inputs. Rejected or mismatched committed transactions are retained for review instead of being rebuilt silently.
+The database enforces one issuance record per repository. A cryptographic nonce and exact payload are persisted before preparation. Rivet then persists the exact signed transaction and its hash before broadcasting it. Retries reuse those bytes. A database-backed issuer lease serializes transaction preparation and broadcast across concurrent claim processing. Rejected or mismatched committed transactions are retained for review instead of being rebuilt silently.
 
 ## Deployment
 
@@ -70,7 +70,7 @@ For an existing scheduler, run this command regularly (for example, once per min
 pnpm --filter @rivet/web vellum:worker --once
 ```
 
-`--once` completes one discovery sweep, processing one queued claim after each page, and then exits. It still reconciles the queue when no candidates are found. A single invocation does not guarantee that every queued transaction is confirmed: schedule repeated runs. Give a sweep enough time to inspect all candidates, and prevent overlapping scheduler invocations. The database issuer lease also coordinates the worker with callbacks and authenticated requests.
+`--once` completes one discovery sweep, processing one queued claim after each page, and then exits. It still reconciles the queue when no candidates are found. A single invocation does not guarantee that every queued transaction is confirmed: schedule repeated runs. Give a sweep enough time to inspect all candidates, and prevent overlapping scheduler invocations. The database issuer lease also coordinates the worker with authenticated requests.
 
 When issuance is disabled, either command exits successfully without opening the database. Invalid enabled configuration or a failed `--once` run exits nonzero. The continuous worker logs a generic failure and retries on its next tick; it never prints raw provider errors or secrets. Monitor its process health and persisted claim statuses, especially records requiring review.
 
@@ -82,4 +82,4 @@ The Rivet changes can be merged while `RIVET_VELLUM_ISSUER_ENABLED="false"`. Kee
 
 Apply Rivet's database setup, configure the scheduled or supervised worker, and verify a disabled worker run. Then coordinate activation of the worker and web deployment using the same funded issuer configuration. A disabled continuous worker exits, so start or restart its supervised process when enabling issuance.
 
-After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the identity page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks and authenticated retry requests remain additional opportunities to reconcile; the worker provides ongoing progress.
+After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the identity page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks do not invoke Vellum. The worker discovers eligible backups independently; authenticated retry requests can also reconcile claims. If the worker is stopped, backups still complete and claims can be discovered when it resumes.
