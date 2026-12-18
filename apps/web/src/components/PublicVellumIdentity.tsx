@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, ExternalLink, Fingerprint, ShieldAlert } from 'lucide-react';
 import styles from './VellumIdentity.module.css';
 
@@ -19,16 +19,34 @@ type PublicIdentity = {
 
 const categoryName = (value: string) => value.replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
 
-export function PublicVellumIdentity({ username }: { username: string }) {
-  const [identity, setIdentity] = useState<PublicIdentity | null>(null);
+const PublicVellumContext = createContext<PublicIdentity | null>(null);
+
+export function PublicVellumProvider({ username, enabled, children }: { username: string; enabled: boolean; children: ReactNode }) {
+  const [result, setResult] = useState<{ username: string; identity: PublicIdentity | null } | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     fetch(`/api/profile/${encodeURIComponent(username)}/vellum`, { cache: 'no-store', signal: controller.signal })
       .then(async response => response.ok ? response.json() : null)
-      .then(value => { if (!controller.signal.aborted) setIdentity(value); })
+      .then(identity => { if (!controller.signal.aborted) setResult({ username, identity }); })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [username]);
+  }, [enabled, username]);
+  const identity = enabled && result?.username === username ? result.identity : null;
+  return <PublicVellumContext.Provider value={identity}>{children}</PublicVellumContext.Provider>;
+}
+
+export function PublicVellumBadge() {
+  const identity = useContext(PublicVellumContext);
+  if (identity?.status !== 'verified') return null;
+  return <a href="#public-vellum-title" className={styles.profileBadge}
+    title="Vellum identity connected" aria-label="Vellum identity connected. View Vellum identity.">
+    <Fingerprint size={16} aria-hidden="true" />
+  </a>;
+}
+
+export function PublicVellumIdentity() {
+  const identity = useContext(PublicVellumContext);
   if (!identity) return null;
   return <section className={styles.publicPanel} aria-labelledby="public-vellum-title">
     <div className={styles.publicHeading}>

@@ -54,6 +54,27 @@
   border-radius: 12px;
 }
 
+.profileBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  vertical-align: middle;
+  color: var(--color-brand-primary);
+  background: #ff550010;
+  border: 1px solid #ff550040;
+  border-radius: 9px;
+}
+
+.profileBadge:hover,
+.profileBadge:focus-visible {
+  background: #ff550025;
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
 .verified {
   display: inline-flex;
   align-items: center;
