@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { ccc } = require('@ckb-ccc/core');
 const { argsToDid } = require('@ckb-ccc/did-ckb');
-const { findVellumBackupEvidence } = require('../src/lib/vellum-backup-evidence.ts');
+const { findVellumBackupEvidence, verifyPublicGitHubRepository } = require('../src/lib/vellum-backup-evidence.ts');
 const { backupFixture } = require('./fixtures/backup-job.cjs');
 
 function setup(overrides = {}) {
@@ -22,7 +22,8 @@ function setup(overrides = {}) {
     getTipHeader: async () => ({ number: 105n }),
   };
   const dependencies = { findRepository: async () => repository,
-    resolveController: async () => ({ did, lock: controllerLock, document: {}, client }) };
+    resolveController: async () => ({ did, lock: controllerLock, document: {}, client }),
+    verifyPublicRepository: async () => {} };
   return { client, dependencies, fixture, repository, did };
 }
 
@@ -73,4 +74,43 @@ test('a missing GitHub account cannot be used as claim evidence', async () => {
   const value = setup();
   value.repository.user.githubId = null;
   await assert.rejects(findVellumBackupEvidence('user-id', 'owner/project', 1, value.client, value.dependencies), error => error.code === 'anchor_invalid');
+});
+
+
+test('GitHub visibility is checked anonymously and fails closed when it cannot be proved', async () => {
+  const original = global.fetch;
+  let request;
+  try {
+    global.fetch = async (url, options) => {
+      request = { url, options };
+      return Response.json({ id: 2002, full_name: 'Owner/project', private: false, visibility: 'public' });
+    };
+    await verifyPublicGitHubRepository('2002', 'owner/project');
+    assert.equal(request.url, 'https://api.github.com/repositories/2002');
+    assert.equal(request.options.cache, 'no-store');
+    assert.equal(request.options.headers.Authorization, undefined);
+    for (const response of [
+      new Response(null, { status: 404 }),
+      Response.json({ id: 2002, full_name: 'Owner/project', private: true, visibility: 'private' }),
+      Response.json({ id: 2002, full_name: 'Owner/renamed', private: false, visibility: 'public' }),
+      Response.json({ id: 2003, full_name: 'Owner/project', private: false, visibility: 'public' }),
+      Response.json({ id: 2002, full_name: 'Owner/project', private: false, visibility: 'internal' }),
+    ]) {
+      global.fetch = async () => response;
+      await assert.rejects(verifyPublicGitHubRepository('2002', 'owner/project'), error => error.code === 'not_eligible');
+    }
+    global.fetch = async () => new Response(null, { status: 429 });
+    await assert.rejects(verifyPublicGitHubRepository('2002', 'owner/project'), error => error.code === 'service_unavailable');
+    global.fetch = async () => { throw new Error('offline'); };
+    await assert.rejects(verifyPublicGitHubRepository('2002', 'owner/project'), error => error.code === 'service_unavailable');
+  } finally { global.fetch = original; }
+});
+
+test('evidence cannot be issued when GitHub no longer confirms the repository is public', async () => {
+  const value = setup();
+  value.dependencies.verifyPublicRepository = async () => {
+    const { VellumBackupEvidenceError } = require('../src/lib/vellum-backup-evidence.ts');
+    throw new VellumBackupEvidenceError('not_eligible', 'Repository is private.');
+  };
+  await assert.rejects(findVellumBackupEvidence('user-id', 'owner/project', 1, value.client, value.dependencies), error => error.code === 'not_eligible');
 });

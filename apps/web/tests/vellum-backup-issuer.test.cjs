@@ -119,7 +119,7 @@ test('uncertain broadcasts reuse exact signed bytes and later confirm the same t
     getTransaction: async () => { lookups += 1; return undefined; },
     sendTransaction: async candidate => { sent.push(candidate.toHex()); throw new Error('connection closed'); },
   };
-  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', uncertain),
+  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', uncertain, async () => {}),
     { status: 'pending', repositoryId: 'repository-id' });
   assert.equal(lookups, 2);
   assert.deepEqual(sent, [transaction.toHex()]);
@@ -129,12 +129,12 @@ test('uncertain broadcasts reuse exact signed bytes and later confirm the same t
     getTransaction: async () => undefined,
     sendTransaction: async candidate => { sent.push(candidate.toHex()); return transaction.hash(); },
   };
-  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', submitted),
+  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', submitted, async () => {}),
     { status: 'submitted', repositoryId: 'repository-id', transactionHash: transaction.hash() });
   assert.deepEqual(sent, [transaction.toHex(), transaction.toHex()]);
 
   const confirmed = { getTransaction: async () => ({ status: 'committed', transaction }) };
-  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', confirmed),
+  assert.deepEqual(await reconcilePreparedVellumBackupClaim(claim, 'lease-token', confirmed, async () => {}),
     { status: 'confirmed', repositoryId: 'repository-id', transactionHash: transaction.hash() });
   assert.equal(updates.at(-1).data.status, 'confirmed');
 });
@@ -218,4 +218,21 @@ test('retryable preparation failures release the global lease without releasing 
   assert.equal(update.data.leaseToken, null);
   assert.equal(update.data.lastErrorCode, 'ANCHOR_PENDING');
   assert.deepEqual(deleted, { where: { key: 'repository-backup', repositoryId: 'repository-id', token: 'lease-token' } });
+});
+
+
+test('a prepared claim is not broadcast if consent or public visibility cannot be confirmed', async () => {
+  const transaction = ccc.Transaction.from({ outputs: [{ lock: LOCK, capacity: ccc.fixedPointFrom(100) }], outputsData: ['0x'] });
+  const claim = persistedClaim(transaction);
+  const updates = [];
+  const sent = [];
+  replace(prisma.vellumBackupClaim, 'updateMany', async value => { updates.push(value); return { count: 1 }; });
+  const client = { getTransaction: async () => undefined, sendTransaction: async candidate => { sent.push(candidate); return candidate.hash(); } };
+  const { VellumBackupEvidenceError } = require('../src/lib/vellum-backup-evidence.ts');
+  for (const code of ['not_eligible', 'service_unavailable', 'subject_changed']) {
+    const result = await reconcilePreparedVellumBackupClaim(claim, 'lease-token', client, async () => { throw new VellumBackupEvidenceError(code, 'Unavailable'); });
+    assert.equal(result.status, 'pending');
+    assert.equal(updates.at(-1).data.lastErrorCode, code.toUpperCase());
+  }
+  assert.equal(sent.length, 0);
 });

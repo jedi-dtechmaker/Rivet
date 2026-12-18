@@ -45,12 +45,43 @@ function repositoryForEvidence(userId: string, repository: string) {
 type EvidenceDependencies = {
   findRepository: (userId: string, repository: string) => Promise<EvidenceRepository | null>;
   resolveController: typeof resolveVellumController;
+  verifyPublicRepository: typeof verifyPublicGitHubRepository;
 };
 
 const defaultDependencies: EvidenceDependencies = {
   findRepository: repositoryForEvidence,
   resolveController: resolveVellumController,
+  verifyPublicRepository: verifyPublicGitHubRepository,
 };
+
+/** Check anonymous GitHub visibility using the immutable repository ID.
+ * A GitHub access token must not be used here: it could reveal a private repo. */
+export async function verifyPublicGitHubRepository(id: string, expectedName: string): Promise<void> {
+  if (!DECIMAL_ID.test(id) || !REPOSITORY_NAME.test(expectedName)) {
+    throw new VellumBackupEvidenceError('anchor_invalid', 'The GitHub repository identity is invalid.');
+  }
+  let response: Response;
+  try {
+    response = await fetch(`https://api.github.com/repositories/${id}`, {
+      headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      cache: 'no-store', signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new VellumBackupEvidenceError('service_unavailable', 'GitHub visibility could not be verified.');
+  }
+  if (response.status === 404 || response.status === 410) {
+    throw new VellumBackupEvidenceError('not_eligible', 'The repository is no longer publicly available.');
+  }
+  if (!response.ok) throw new VellumBackupEvidenceError('service_unavailable', 'GitHub visibility could not be verified.');
+  let repo: { id?: unknown; full_name?: unknown; private?: unknown; visibility?: unknown };
+  try { repo = await response.json(); }
+  catch { throw new VellumBackupEvidenceError('service_unavailable', 'GitHub returned an invalid repository response.'); }
+  if (!Number.isSafeInteger(repo.id) || String(repo.id) !== id || typeof repo.full_name !== 'string'
+    || repo.full_name.toLowerCase() !== expectedName.toLowerCase()
+    || repo.private !== false || repo.visibility !== 'public') {
+    throw new VellumBackupEvidenceError('not_eligible', 'The repository is not the verified public repository.');
+  }
+}
 
 function outpoint(value: string | null, expectedHash: string) {
   const parts = value?.split(':');
@@ -91,6 +122,7 @@ export async function findVellumBackupEvidence(
     || saved.commitCount < 1 || saved.commitCount > 0xffffffff) {
     throw new VellumBackupEvidenceError('anchor_invalid', 'The backup metadata is incomplete or invalid.');
   }
+  await dependencies.verifyPublicRepository(saved.githubNumericId, saved.fullName);
   const outputIndex = outpoint(saved.ckbCellOutpoint, saved.ckbTxHash);
   let observed;
   try { observed = await client.getTransactionNoCache(saved.ckbTxHash); }

@@ -42,7 +42,9 @@ test('signed checkpoint is immutable across retries and callbacks cannot regress
     await assert.rejects(completeBackupJob('job', 'owner/project', fixture.saved.txHash, async () => {}), /predecessor advanced/);
     assert.equal(db.writes(), 0);
     db.advance(previous);
-    assert.equal((await completeBackupJob('job', 'owner/project', fixture.saved.txHash, async () => {})).replayed, false);
+      const completed = await completeBackupJob('job', 'owner/project', fixture.saved.txHash, async () => {});
+    assert.equal(completed.replayed, false);
+    assert.equal(completed.job.state, 'completed');
     assert.equal((await completeBackupJob('job', 'owner/project', fixture.saved.txHash, async () => {})).replayed, true);
     assert.equal(db.writes(), 1);
   } finally { db.restore(); }

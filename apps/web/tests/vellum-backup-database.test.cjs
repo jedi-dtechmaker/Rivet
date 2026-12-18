@@ -97,28 +97,28 @@ test('PostgreSQL serializes Rivet claim issuance and enforces one durable claim 
         getTransaction: async hash => observed.get(hash),
         sendTransaction: async tx => { sent.push(tx.toHex()); return tx.hash(); },
       });
-      const submitted = await runVellumBackupClaimIssuance();
+      const submitted = await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} });
       assert.equal(submitted.status, 'submitted');
       const reserved = await prisma.vellumIssuerLease.findUniqueOrThrow({ where: { key: 'repository-backup' } });
       assert.equal(reserved.repositoryId, submitted.repositoryId);
       assert.ok(reserved.expiresAt <= new Date());
       // An uncertain RPC does not release reserved inputs to the other claim.
       testClient = ({ getTransaction: async () => { throw new Error('temporary RPC failure'); } });
-      assert.equal((await runVellumBackupClaimIssuance()).status, 'pending');
+      assert.equal((await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} })).status, 'pending');
       testClient = ({
         getTransaction: async hash => observed.get(hash),
         sendTransaction: async tx => { sent.push(tx.toHex()); return tx.hash(); },
       });
-      const retried = await runVellumBackupClaimIssuance();
+      const retried = await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} });
       assert.equal(retried.repositoryId, submitted.repositoryId);
       assert.equal(sent[0], sent[1]);
       observed.set(submitted.transactionHash, { status: 'committed', transaction: transactions.get(submitted.transactionHash) });
-      assert.equal((await runVellumBackupClaimIssuance()).status, 'confirmed');
-      const second = await runVellumBackupClaimIssuance();
+      assert.equal((await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} })).status, 'confirmed');
+      const second = await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} });
       assert.equal(second.status, 'submitted');
       assert.notEqual(second.repositoryId, submitted.repositoryId);
       observed.set(second.transactionHash, { status: 'committed', transaction: transactions.get(second.transactionHash) });
-      assert.equal((await runVellumBackupClaimIssuance()).status, 'confirmed');
+      assert.equal((await runVellumBackupClaimIssuance({}, { verifyEligibility: async () => {} })).status, 'confirmed');
       assert.equal(await prisma.vellumBackupClaim.count({ where: { userId: user.id, status: 'confirmed' } }), 2);
       assert.equal(await prisma.vellumIssuerLease.count({ where: { key: 'repository-backup' } }), 0);
     } finally {
@@ -133,6 +133,41 @@ test('PostgreSQL serializes Rivet claim issuance and enforces one durable claim 
     await prisma.vellumBackupClaim.deleteMany({ where: { userId: user.id } });
     await prisma.repository.deleteMany({ where: { userId: user.id } });
     await prisma.user.delete({ where: { id: user.id } });
+    await prisma.$disconnect();
+  }
+});
+
+
+test('deleting a repository removes its claim and reconciles a committed orphan reservation', {
+  skip: !process.env.RIVET_TEST_DATABASE_URL,
+}, async () => {
+  process.env.DATABASE_URL = process.env.RIVET_TEST_DATABASE_URL;
+  const { prisma } = require('../src/lib/db.ts');
+  const { acquireVellumIssuerLease } = require('../src/lib/vellum-backup-claims.ts');
+  const suffix = randomUUID();
+  const user = await prisma.user.create({ data: { githubId: `delete-${suffix}` } });
+  const repo = await prisma.repository.create({ data: { githubRepoId: `owner/${suffix}`, fullName: `owner/${suffix}`, name: suffix, userId: user.id } });
+  try {
+    await prisma.vellumIssuerLease.deleteMany({ where: { key: 'repository-backup' } });
+    await prisma.vellumBackupClaim.create({ data: { repositoryId: repo.id, userId: user.id,
+      subjectDid: 'did:ckb:test', issuerDid: 'did:ckb:issuer', schemaHash: `0x${'33'.repeat(32)}`,
+      nonce: `0x${'44'.repeat(32)}`, payload: {}, issuedAt: new Date(), status: 'prepared',
+      claimId: `0x${'55'.repeat(32)}`, outputIndex: 0, signedTransaction: '0x00', transactionHash: `0x${'66'.repeat(32)}` } });
+    await prisma.vellumIssuerLease.create({ data: { key: 'repository-backup', token: 'test', repositoryId: repo.id,
+      transactionHash: `0x${'66'.repeat(32)}`, expiresAt: new Date(0) } });
+    await prisma.repository.delete({ where: { id: repo.id } });
+    assert.equal(await prisma.vellumBackupClaim.findUnique({ where: { repositoryId: repo.id } }), null);
+    testClient = { getTransaction: async () => undefined };
+    assert.equal(await acquireVellumIssuerLease(testClient), null);
+    assert.ok(await prisma.vellumIssuerLease.findUnique({ where: { key: 'repository-backup' } }));
+    testClient = { getTransaction: async () => ({ status: 'committed' }) };
+    assert.equal(await acquireVellumIssuerLease(testClient), null);
+    assert.equal(await prisma.vellumIssuerLease.findUnique({ where: { key: 'repository-backup' } }), null);
+    await prisma.user.delete({ where: { id: user.id } });
+  } finally {
+    await prisma.vellumIssuerLease.deleteMany({ where: { key: 'repository-backup' } });
+    await prisma.repository.deleteMany({ where: { userId: user.id } });
+    await prisma.user.deleteMany({ where: { id: user.id } });
     await prisma.$disconnect();
   }
 });

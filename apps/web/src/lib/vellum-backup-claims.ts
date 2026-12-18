@@ -116,13 +116,21 @@ async function queueCandidate(userId: string, repository: string, configuration:
   }
 }
 
-export async function acquireVellumIssuerLease() {
-  return prisma.$transaction(async transaction => {
+export async function acquireVellumIssuerLease(orphanCheckClient?: ccc.Client) {
+  let orphanedLease: { repositoryId: string; transactionHash: string } | null = null;
+  const acquired = await prisma.$transaction(async transaction => {
     await transaction.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(7824112)`;
     const now = new Date();
     const lease = await transaction.vellumIssuerLease.findUnique({ where: { key: LEASE_KEY } });
     if (lease?.repositoryId && lease.expiresAt > now) return null;
     let claim = lease?.repositoryId ? await transaction.vellumBackupClaim.findUnique({ where: { repositoryId: lease.repositoryId } }) : null;
+    // A repository can be deleted after a signed claim transaction is saved.
+    // Keep its issuer inputs reserved until the chain tells us the transaction
+    // committed or was rejected; then the orphan lease can be cleared safely.
+    if (lease?.repositoryId && !claim && lease.transactionHash) {
+      orphanedLease = { repositoryId: lease.repositoryId, transactionHash: lease.transactionHash };
+      return null;
+    }
     if (!claim || !ACTIVE_STATUSES.includes(claim.status as typeof ACTIVE_STATUSES[number])) {
       claim = await transaction.vellumBackupClaim.findFirst({
         where: { status: { in: [...ACTIVE_STATUSES] } }, orderBy: [{ updatedAt: 'asc' }, { repositoryId: 'asc' }],
@@ -143,6 +151,19 @@ export async function acquireVellumIssuerLease() {
       data: { leaseToken: token, revision: { increment: 1 } } });
     return { claim: updated, token };
   });
+  const orphaned = orphanedLease as { repositoryId: string; transactionHash: string } | null;
+  if (orphaned) {
+    try {
+      const observed = await (orphanCheckClient ?? createTestnetClient()).getTransaction(orphaned.transactionHash);
+      if (observed?.status === 'committed' || observed?.status === 'rejected') {
+        await prisma.vellumIssuerLease.deleteMany({ where: { key: LEASE_KEY, repositoryId: orphaned.repositoryId, transactionHash: orphaned.transactionHash } });
+      }
+    } catch {
+      // Keep the reservation when the chain cannot be queried. Releasing it
+      // during an outage could allow the issuer inputs to be double-spent.
+    }
+  }
+  return acquired;
 }
 
 async function releaseLease(repositoryId: string, token: string) {
@@ -220,7 +241,23 @@ export function persistedVellumClaimTransaction(claim: Pick<VellumBackupClaim,
   return transaction;
 }
 
-export async function reconcilePreparedVellumBackupClaim(claim: VellumBackupClaim, token: string, client: ccc.Client) {
+async function verifyPublicationEligibility(claim: VellumBackupClaim, client: ccc.Client) {
+  const repository = await prisma.repository.findUnique({ where: { id: claim.repositoryId }, select: { githubRepoId: true } });
+  if (!repository) throw new VellumBackupEvidenceError('not_eligible', 'The source repository no longer exists.');
+  const configuration = vellumIssuerConfiguration();
+  if (!configuration.enabled) throw new VellumBackupEvidenceError('not_eligible', 'Claim issuance is disabled.');
+  const evidence = await findVellumBackupEvidence(claim.userId, repository.githubRepoId, configuration.minimumConfirmations, client);
+  const saved = claim.payload as RivetBackupClaimPayload;
+  if (evidence.subjectDid !== claim.subjectDid || !saved ||
+    (Object.keys(evidence.payload) as Array<keyof RivetBackupClaimPayload>).some(key => evidence.payload[key] !== saved[key])) {
+    throw new VellumBackupEvidenceError('not_eligible', 'The claim evidence changed after preparation.');
+  }
+}
+
+export async function reconcilePreparedVellumBackupClaim(
+  claim: VellumBackupClaim, token: string, client: ccc.Client,
+  verifyEligibility = verifyPublicationEligibility,
+) {
   let transaction: ccc.Transaction;
   try { transaction = persistedVellumClaimTransaction(claim); }
   catch { return markReview(claim, token, 'PERSISTED_TRANSACTION_INVALID'); }
@@ -262,6 +299,10 @@ export async function reconcilePreparedVellumBackupClaim(claim: VellumBackupClai
     if (result) return result;
   }
   if (!observed) {
+    // A prepared transaction can outlive consent or a change to private.
+    // Fail closed immediately before every first broadcast or retry.
+    try { await verifyEligibility(claim, client); }
+    catch (error) { return pending(failureCode(error)); }
     try {
       const hash = await client.sendTransaction(transaction);
       if (hash !== transactionHash) return markReview(claim, token, 'BROADCAST_HASH_MISMATCH');
@@ -286,7 +327,7 @@ export async function reconcilePreparedVellumBackupClaim(claim: VellumBackupClai
     : { status: 'busy' as const };
 }
 
-async function processLease(claim: VellumBackupClaim, token: string, configuration: EnabledConfiguration, client: ccc.Client) {
+async function processLease(claim: VellumBackupClaim, token: string, configuration: EnabledConfiguration, client: ccc.Client, verifyEligibility?: typeof verifyPublicationEligibility) {
   let current = claim;
   if (current.status === 'preparing') {
     try { current = await refreshCandidate(current, token, configuration, client); }
@@ -312,7 +353,7 @@ async function processLease(claim: VellumBackupClaim, token: string, configurati
       data: { transactionHash: prepared.transactionHash, expiresAt: new Date(Date.now() + LEASE_MS), revision: { increment: 1 } } });
     current = await prisma.vellumBackupClaim.findUniqueOrThrow({ where: { repositoryId: current.repositoryId } });
   }
-  return reconcilePreparedVellumBackupClaim(current, token, client);
+  return reconcilePreparedVellumBackupClaim(current, token, client, verifyEligibility);
 }
 
 export async function discoverVellumBackupClaims(input: { userId?: string; afterId?: string } = {}) {
@@ -343,16 +384,19 @@ export async function discoverVellumBackupClaims(input: { userId?: string; after
     inspected: page.length, queued };
 }
 
-export async function runVellumBackupClaimIssuance(input: { userId?: string; repository?: string } = {}) {
+export async function runVellumBackupClaimIssuance(
+  input: { userId?: string; repository?: string } = {},
+  dependencies: { verifyEligibility?: typeof verifyPublicationEligibility } = {},
+) {
   const configuration = vellumIssuerConfiguration();
   if (!configuration.enabled) return { status: 'disabled' as const };
   const client = createTestnetClient();
   if (input.userId && input.repository) await queueCandidate(input.userId, input.repository, configuration, client);
   if (input.userId && !input.repository) await discoverVellumBackupClaims({ userId: input.userId });
-  const leased = await acquireVellumIssuerLease();
+  const leased = await acquireVellumIssuerLease(client);
   if (!leased) return { status: 'busy' as const };
   try {
-    return await processLease(leased.claim, leased.token, configuration, client);
+    return await processLease(leased.claim, leased.token, configuration, client, dependencies.verifyEligibility);
   } finally {
     // Expiry is crash recovery only, not the normal confirmation polling interval.
     // Token checks prevent an old worker from yielding a newer worker's lease.

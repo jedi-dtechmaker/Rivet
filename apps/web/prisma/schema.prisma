@@ -124,8 +124,8 @@ model VellumBackupClaim {
   revision          Int        @default(1)
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
-  repository        Repository @relation(fields: [repositoryId], references: [id], onDelete: Restrict)
-  user              User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  repository        Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, updatedAt])
   @@index([subjectDid])

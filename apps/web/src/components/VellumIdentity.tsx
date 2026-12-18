@@ -48,7 +48,7 @@ const claimLabel: Record<string, string> = {
 const activeClaimStatuses = new Set(['preparing', 'prepared', 'submitted']);
 const needsClaimReconciliation = (state: IdentityState) => state.claimIssuanceEnabled
   && (state.needsReconciliation || state.claims.some(claim => activeClaimStatuses.has(claim.status)));
-const publicIdentityConsent = 'Make this identity public on Rivet and allow Rivet to publish permanent Vellum claims for eligible past and future public backups when claim issuance is enabled. Published claims cannot be removed, and already-prepared claims may still complete after you make the identity private.';
+const publicIdentityConsent = 'Make this identity public on Rivet and allow Rivet to publish permanent Vellum claims for eligible past and future public backups when claim issuance is enabled. Published claims cannot be removed, and claims already sent may still complete after you make the identity private.';
 
 export function VellumIdentity() {
   const { open } = ccc.useCcc();

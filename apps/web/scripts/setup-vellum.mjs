@@ -74,6 +74,41 @@ async function inspect(client, schema) {
   };
 }
 
+// Earlier preview installs used RESTRICT, which could block existing deletion.
+// Only upgrade the two known foreign keys after verifying their exact targets.
+async function upgradeClaimDeletion(transaction, schema) {
+  const keys = [
+    { name: 'VellumBackupClaim_repositoryId_fkey', column: 'repositoryId', parent: 'Repository' },
+    { name: 'VellumBackupClaim_userId_fkey', column: 'userId', parent: 'User' },
+  ];
+  let changed = false;
+  for (const key of keys) {
+    const rows = await transaction.$queryRawUnsafe(`
+      SELECT c.confdeltype::text AS action, parent.relname AS parent,
+        child_col.attname AS child_column, parent_col.attname AS parent_column
+      FROM pg_constraint c
+      JOIN pg_class child ON child.oid = c.conrelid
+      JOIN pg_namespace ns ON ns.oid = child.relnamespace
+      JOIN pg_class parent ON parent.oid = c.confrelid
+      JOIN pg_namespace parent_ns ON parent_ns.oid = parent.relnamespace
+      JOIN pg_attribute child_col ON child_col.attrelid = child.oid AND child_col.attnum = c.conkey[1]
+      JOIN pg_attribute parent_col ON parent_col.attrelid = parent.oid AND parent_col.attnum = c.confkey[1]
+      WHERE ns.nspname = $1 AND parent_ns.nspname = $1 AND child.relname = 'VellumBackupClaim'
+        AND c.conname = $2 AND c.contype = 'f' AND array_length(c.conkey, 1) = 1
+        AND array_length(c.confkey, 1) = 1`, schema, key.name);
+    if (rows.length !== 1 || rows[0].parent !== key.parent || rows[0].child_column !== key.column
+      || rows[0].parent_column !== 'id' || !['a', 'r', 'c'].includes(rows[0].action)) {
+      throw new Error('Vellum claim foreign keys do not match the expected schema.');
+    }
+    if (rows[0].action !== 'c') {
+      await transaction.$executeRawUnsafe(`ALTER TABLE "VellumBackupClaim" DROP CONSTRAINT "${key.name}"`);
+      await transaction.$executeRawUnsafe(`ALTER TABLE "VellumBackupClaim" ADD CONSTRAINT "${key.name}" FOREIGN KEY ("${key.column}") REFERENCES "${key.parent}"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error('Configure DATABASE_URL in apps/web/.env first.');
   const schema = new URL(process.env.DATABASE_URL).searchParams.get('schema') || 'public';
@@ -85,7 +120,7 @@ async function main() {
       await transaction.$executeRawUnsafe(`SET LOCAL search_path TO "${schema.replaceAll('"', '""')}"`);
       await transaction.$queryRawUnsafe('SELECT 1 FROM pg_advisory_xact_lock(7824110)');
       const before = await inspect(transaction, schema);
-      if (before.complete) return false;
+      if (before.complete) return upgradeClaimDeletion(transaction, schema);
       if (before.prismaInitialized) {
         for (const statement of Object.values(integrityConstraints)) await transaction.$executeRawUnsafe(statement);
       } else if (before.empty) {
@@ -95,6 +130,7 @@ async function main() {
         throw new Error('The Vellum schema is partially installed. Inspect it before applying another upgrade.');
       }
       if (!(await inspect(transaction, schema)).complete) throw new Error('Vellum schema verification failed.');
+      await upgradeClaimDeletion(transaction, schema);
       return true;
     }, { maxWait: 15000, timeout: 45000 });
     console.log(installed ? 'Vellum identity and claim schema installed.' : 'Vellum schema is already installed. No changes made.');
