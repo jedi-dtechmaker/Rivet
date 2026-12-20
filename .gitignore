@@ -26,6 +26,14 @@ yarn-error.log*
 .env.*.local
 
 # secrets / throwaway local scripts (never commit private keys)
+test.js
+**/test.js
+test-db.js
+**/test-db.js
+test-db-users.js
+**/test-db-users.js
+.env.vellum-issuer.local
+**/.env.vellum-issuer.local
 get_address.js
 **/get_address.js
 apps/web/scripts/*.js

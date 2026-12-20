@@ -84,3 +84,25 @@ Start with `RIVET_VELLUM_ENABLED="false"` and `RIVET_VELLUM_ISSUER_ENABLED="fals
 Apply Rivet's database setup, configure the scheduled or supervised worker, and verify a disabled worker run. Then coordinate activation of the worker and web deployment using the same funded issuer configuration. A disabled continuous worker exits, so start or restart its supervised process when enabling issuance.
 
 After enabling issuance, link a DID, opt into public sharing, and complete a public backup. Confirm that the claim progresses from preparation through submission and confirmation even when the Vellum page is closed. Check at least two queued backups and an anchor waiting for the configured confirmation depth. Confirm the Claim Cell's subject, issuer, schema hash, payload, source anchor, and transaction through Vellum and the explorer before treating the deployment as accepted. Backup callbacks do not invoke Vellum. The worker discovers eligible backups independently; authenticated retry requests can also reconcile claims. If the worker is stopped, backups still complete and claims can be discovered when it resumes.
+
+## Dedicated issuer setup for staging
+
+Use a separate CKB Testnet key for the Rivet issuer. Do not reuse the backup treasury, a production wallet, or a user wallet. Keep the key in an owner-only local file or deployment secret store.
+
+1. Generate a secp256k1 key locally and derive its `ckt1...` address with CCC. Request test CKB from the official Nervos Pudge faucet. The issuer needs enough capacity for its DID cell, Claim Cells, and transaction fees.
+2. Create one active `did:ckb` DID cell controlled by that same address. Save the returned DID and wait for the creation transaction to commit. The DID is the public issuer identity; the private key remains secret.
+3. Verify the key/DID pair before configuring Rivet. Rivet's issuer check resolves the live DID and rejects the configuration unless the key controls the current DID controller lock.
+4. Apply `pnpm --filter @rivet/web vellum:setup` to an isolated staging database. Configure these values only in the staging web and worker environments:
+
+```dotenv
+RIVET_VELLUM_ENABLED="true"
+RIVET_VELLUM_ISSUER_ENABLED="true"
+RIVET_VELLUM_ISSUER_DID="did:ckb:..."
+RIVET_VELLUM_ISSUER_CKB_PRIVATE_KEY="0x..."
+RIVET_VELLUM_MIN_CONFIRMATIONS="1"
+CKB_TESTNET_RPC_URL="https://testnet.ckb.dev/"
+```
+
+5. Run `pnpm --filter @rivet/web vellum:worker --once` from the same environment. Link a test account to an active subject DID, make the identity public, and use a confirmed public Rivet backup. Confirm the worker records `preparing`, `prepared`, `submitted`, and `confirmed`, then verify the Claim Cell's issuer, subject, schema hash, payload, and source anchor in the CKB explorer and Vellum.
+
+The current dedicated staging issuer used for acceptance is `did:ckb:6jqzdh52zsc7ywbtfrexcewuor3vyxt3`. Its DID creation transaction is `0x37536986d5381c6dccc3264f9a773cdb3c765633bc869e0082bae823ed9bba60`, and the real Rivet backup claim test committed as `0x4fd7f0415051ad4c18629b6729c5532e72c3d200952cd5d5489776a33c949aee`. These are CKB Testnet credentials and evidence only. Keep `RIVET_VELLUM_ISSUER_ENABLED="false"` in production until the companion Vellum schema PR is merged, the target Vellum deployment recognizes the schema, and staging acceptance is repeated with the deployment's own secret store.
