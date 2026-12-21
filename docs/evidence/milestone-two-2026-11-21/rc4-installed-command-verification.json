@@ -1,0 +1,57 @@
+{
+  "verifiedAt": "2026-11-21T14:23:30.032Z",
+  "timezone": "Africa/Lagos",
+  "release": "cli-v0.1.0-rc.4",
+  "productionCommit": "a17f81017d41b38db8baff7e1497c1a4d257ba18",
+  "regression": "An accepted backup completes as an unchanged confirmed snapshot with the original transaction hash; the installed command supplies its job identifier, exits successfully, reports unchanged=true and exports the matching v2 proof.",
+  "fixtureServer": "Isolated HTTP server bound to 127.0.0.1; generated disposable repository, AES keys, token and owner key; no live GitHub account or CKB transaction",
+  "publishedNpm": {
+    "archiveSha256": "d54f9bd1bdbe5bcd7a4c606f769f464456822f8abce7e659175612b2f2ec513f",
+    "installedOutsideCheckout": true,
+    "passed": true,
+    "logSha256": "71979532032dbcc2e8f167366bb3c05f018028059f484035488c40c3b909c1ad"
+  },
+  "localLinuxExecutable": {
+    "builtFromReleaseSource": true,
+    "passed": true,
+    "sha256": "e4a4cffe8c1c9e9f983bd4b00ef5690f12b7483eeb4d0c342659ae43404803d1",
+    "byteCount": 125701312,
+    "isDownloadedPublicExecutable": false,
+    "logSha256": "4bcf1740c1d61928f416e4ed9358ba531a5748005b04dc682040f76c4e63e22a"
+  },
+  "coveredCommands": [
+    "--version",
+    "login",
+    "status --proof-out",
+    "backup --no-wait",
+    "backup --timeout 2 --proof-out (unchanged snapshot)",
+    "restore (exact after source deletion)",
+    "logout",
+    "verify (without saved credentials)",
+    "keygen",
+    "restore --mode attribution",
+    "anchor-mapping (saved fixture receipt)",
+    "verify-mapping"
+  ],
+  "fullLocalCliSuite": {
+    "command": "node --test packages/cli/test/*.test.mjs",
+    "tests": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "regressionTestFile": "packages/cli/test/package.test.mjs",
+  "publicMacOsAndWindowsExecution": "Established by successful release matrix checks; these operating systems were not executed locally",
+  "publicLinuxExecution": "Established by successful release matrix checks; the additional local regression used a local build",
+  "finalHomepage": {
+    "url": "https://rivet-web-ten.vercel.app/",
+    "captureCompletedAt": "2026-11-21T14:12:35.051Z",
+    "httpStatus": 200,
+    "expectedContentMatched": true,
+    "requestConfiguration": "Normal DNS and standard HTTPS",
+    "restartOrRedeployPerformed": false
+  },
+  "status": "Published rc.4 resolves the unchanged-backup waiting compatibility issue",
+  "remainingFundedPhaseOneAcceptanceStep": "Community/reviewer review and grant milestone sign-off",
+  "reportAndRegressionTestPublication": "Updated locally; not committed or pushed by this action"
+}

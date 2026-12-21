@@ -44,13 +44,23 @@ const {
 
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
+async function workerResponseError(response, message, url) {
+  let detail = '';
+  try {
+    const value = await response.clone().json();
+    if (typeof value?.error === 'string' && value.error.trim()) detail = ` ${value.error.trim()}`;
+  } catch { /* Some proxies return an empty or non-JSON error body. */ }
+  return responseError(response, `${message}${detail} [${url.pathname}]`);
+}
+
 async function jobRequest(method, payload) {
   const url = new URL('/api/backup/job', CALLBACK_URL);
   if (method === 'GET') { url.searchParams.set('jobId', JOB_ID); url.searchParams.set('repo', REPO_FULL_NAME); }
   return retryRead(async () => {
     const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'x-backup-secret': CALLBACK_SECRET },
-      ...(payload ? { body: JSON.stringify({ jobId: JOB_ID, repo: REPO_FULL_NAME, checkpoint: payload }) } : {}), signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw responseError(response, `Backup checkpoint request failed (${response.status}).`);
+      ...(payload ? { body: JSON.stringify({ jobId: JOB_ID, repo: REPO_FULL_NAME, checkpoint: payload }) } : {}),
+      ...(process.env.RIVET_PILOT_HTTPS_ONLY === 'true' ? { redirect: 'error' } : {}), signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw await workerResponseError(response, `Backup checkpoint request failed (${response.status}).`, url);
     return response.json();
   });
 }
@@ -69,9 +79,10 @@ async function report(payload) {
         ...(CALLBACK_SECRET ? { 'x-backup-secret': CALLBACK_SECRET } : {}),
       },
       body: JSON.stringify({ jobId: JOB_ID, repoFullName: REPO_FULL_NAME, ...payload }),
+      ...(process.env.RIVET_PILOT_HTTPS_ONLY === 'true' ? { redirect: 'error' } : {}),
       signal: AbortSignal.timeout(30000),
     });
-    if (!res.ok) throw responseError(res, `Backup callback failed (${res.status}).`);
+    if (!res.ok) throw await workerResponseError(res, `Backup callback failed (${res.status}).`, new URL(CALLBACK_URL));
     console.log(`[worker] Callback responded ${res.status}`);
   });
 }
@@ -81,6 +92,7 @@ async function progress(stage) {
   try {
     const response = await fetch(new URL('/api/backup/job', CALLBACK_URL), {
       method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-backup-secret': CALLBACK_SECRET },
+      ...(process.env.RIVET_PILOT_HTTPS_ONLY === 'true' ? { redirect: 'error' } : {}),
       body: JSON.stringify({ jobId: JOB_ID, repo: REPO_FULL_NAME, stage }), signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) console.warn('[worker] Progress update unavailable.');
@@ -105,6 +117,7 @@ async function run() {
     throw new Error(`Invalid or missing REPO_FULL_NAME: ${REPO_FULL_NAME}`);
   }
   if (!JOB_ID || !CALLBACK_URL || !CALLBACK_SECRET) throw new Error('Missing durable backup job configuration.');
+  if (process.env.RIVET_PILOT_HTTPS_ONLY === 'true' && new URL(CALLBACK_URL).protocol !== 'https:') throw new Error('Pilot callbacks require HTTPS.');
   const job = await jobRequest('GET');
   if (job.state === 'unchanged') {
     await report({ success: true, unchanged: true, ckbTxHash: job.checkpoint.txHash, snapshot: job.checkpoint.snapshot });
@@ -124,6 +137,10 @@ async function run() {
   if (repository.private !== false || repository.full_name?.toLowerCase() !== REPO_FULL_NAME.toLowerCase()) {
     throw new Error('Only public repositories can be backed up on testnet.');
   }
+  if (process.env.RIVET_PILOT_MAX_REPOSITORY_KIB) {
+    const maximum = Number(process.env.RIVET_PILOT_MAX_REPOSITORY_KIB);
+    if (!Number.isSafeInteger(maximum) || maximum < 1 || !Number.isSafeInteger(repository.size) || repository.size < 0 || repository.size > maximum) throw new Error('Repository exceeds the pilot size limit or its size is unavailable.');
+  }
 
   const repoName = REPO_FULL_NAME.split('/')[1];
   const cloneUrl = `https://github.com/${REPO_FULL_NAME}.git`;
@@ -136,7 +153,7 @@ async function run() {
     await progress('cloning');
     console.log(`[worker] Cloning ${REPO_FULL_NAME} ...`);
     // execFile + arg array: no shell, so repo names cannot inject commands.
-    await execFileAsync('git', ['clone', '--mirror', cloneUrl, tmpDir]);
+    await execFileAsync('git', ['clone', '--mirror', cloneUrl, tmpDir], process.env.RIVET_PILOT_HTTPS_ONLY === 'true' ? { timeout: 180000 } : {});
 
     await progress('history');
     console.log('[worker] Enumerating commits ...');
@@ -173,6 +190,10 @@ async function run() {
     await progress('bundling');
     console.log('[worker] Creating bundle ...');
     await execFileAsync('git', ['bundle', 'create', bundlePath, '--all'], { cwd: tmpDir });
+    if (process.env.RIVET_PILOT_MAX_BUNDLE_BYTES) {
+      const maximum = Number(process.env.RIVET_PILOT_MAX_BUNDLE_BYTES);
+      if (!Number.isSafeInteger(maximum) || maximum < 1 || (await fs.stat(bundlePath)).size > maximum) throw new Error('Bundle exceeds the pilot size limit.');
+    }
 
     await progress('encrypting');
     console.log('[worker] Encrypting bundle ...');
@@ -246,6 +267,9 @@ run().catch(async (error) => {
     /x-access-token:[^@]+@/g,
     'x-access-token:***@',
   );
+  if (error?.status === 404 && message.includes('/api/backup/job')) {
+    console.error('[worker] Rivet could not find the saved backup job. Verify the callback URL points to the same deployment and database that created this job, then start a fresh backup.');
+  }
   console.error('[worker] FAILED:', message);
   await report({ success: false, error: 'Backup interrupted. Resume the same saved job if a transaction was prepared.' }).catch(() => {
     console.error('[worker] Failure callback could not be delivered; saved job remains available for reconciliation.');

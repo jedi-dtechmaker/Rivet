@@ -1,0 +1,325 @@
+{
+  "status": "Follow-up verification completed; failed connection attempts retained separately",
+  "verificationStartedAt": "2026-11-21T13:41:29.532Z",
+  "verifiedAt": "2026-11-21T13:42:04.598Z",
+  "timezone": "Africa/Lagos",
+  "verificationDate": "2026-11-21",
+  "verificationMethod": "Read-only public HTTPS requests, GitHub API metadata, local evidence checksums and CKB Testnet RPC reads",
+  "production": {
+    "commit": "a17f81017d41b38db8baff7e1497c1a4d257ba18",
+    "deploymentId": 7958581688,
+    "deployedAt": "2026-11-21T04:35:16Z",
+    "deploymentUrl": "https://rivet-p3fzk6t0y-jedifx15-5177s-projects.vercel.app",
+    "state": "success",
+    "publicUrl": "https://rivet-web-ten.vercel.app/",
+    "checks": [
+      {
+        "name": "CLI (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44866762478/job/136732047880"
+      },
+      {
+        "name": "web",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44866762478/job/136732047877"
+      },
+      {
+        "name": "CLI (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44866762478/job/136732047859"
+      },
+      {
+        "name": "CLI (macos-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44866762478/job/136732047755"
+      }
+    ],
+    "pages": [
+      {
+        "path": "/",
+        "url": "https://rivet-web-ten.vercel.app/",
+        "checkedAt": "2026-11-21T13:41:46.683Z",
+        "httpStatus": 200,
+        "remoteIp": "216.198.79.67",
+        "httpVersion": "1.1",
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "responseBytes": 26170,
+        "expectedContentMatched": true,
+        "serverErrorContentDetected": false,
+        "title": "Rivet — Your Code. Your Keys. Your Proof. Forever."
+      },
+      {
+        "path": "/dashboard",
+        "url": "https://rivet-web-ten.vercel.app/dashboard",
+        "checkedAt": "2026-11-21T13:42:03.049Z",
+        "httpStatus": 200,
+        "remoteIp": "216.198.79.67",
+        "httpVersion": "1.1",
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "responseBytes": 17565,
+        "expectedContentMatched": true,
+        "serverErrorContentDetected": false
+      },
+      {
+        "path": "/Amentor-coder",
+        "url": "https://rivet-web-ten.vercel.app/Amentor-coder",
+        "checkedAt": "2026-11-21T13:42:03.543Z",
+        "httpStatus": 200,
+        "remoteIp": "216.198.79.67",
+        "httpVersion": "1.1",
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "responseBytes": 26547,
+        "expectedContentMatched": true,
+        "serverErrorContentDetected": false
+      },
+      {
+        "path": "/verify",
+        "url": "https://rivet-web-ten.vercel.app/verify",
+        "checkedAt": "2026-11-21T13:42:03.427Z",
+        "httpStatus": 200,
+        "remoteIp": "216.198.79.67",
+        "httpVersion": "1.1",
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "responseBytes": 21280,
+        "expectedContentMatched": true,
+        "serverErrorContentDetected": false
+      }
+    ],
+    "endpoints": [
+      {
+        "path": "/api/auth/providers",
+        "url": "https://rivet-web-ten.vercel.app/api/auth/providers",
+        "checkedAt": "2026-11-21T13:42:03.587Z",
+        "httpStatus": 200,
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "githubProviderConfigured": true,
+        "callbackOriginMatches": true
+      },
+      {
+        "path": "/api/auth/session",
+        "url": "https://rivet-web-ten.vercel.app/api/auth/session",
+        "checkedAt": "2026-11-21T13:42:03.565Z",
+        "httpStatus": 200,
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1",
+        "unauthenticatedSessionEmpty": true
+      }
+    ],
+    "sampledAssets": [
+      {
+        "path": "/_next/static/css/c753ec8cff308715.css",
+        "url": "https://rivet-web-ten.vercel.app/_next/static/css/c753ec8cff308715.css",
+        "checkedAt": "2026-11-21T13:42:03.075Z",
+        "httpStatus": 200,
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1"
+      },
+      {
+        "path": "/_next/static/chunks/webpack-214c384d4f5c1c1e.js",
+        "url": "https://rivet-web-ten.vercel.app/_next/static/chunks/webpack-214c384d4f5c1c1e.js",
+        "checkedAt": "2026-11-21T13:42:02.653Z",
+        "httpStatus": 200,
+        "certificateVerified": true,
+        "requestConfiguration": "Normal DNS with TLS 1.2 and HTTP/1.1"
+      }
+    ],
+    "requestOverrides": "All recorded requests used normal DNS and certificate verification. Each successful response records whether standard HTTPS or a TLS 1.2 compatibility retry was used",
+    "restartOrRedeployPerformed": false,
+    "connectionFailures": [
+      {
+        "checkedAt": "2026-11-21T13:41:39.552Z",
+        "url": "https://rivet-web-ten.vercel.app/",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10001 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.703Z",
+        "url": "https://rivet-web-ten.vercel.app/dashboard",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10001 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.707Z",
+        "url": "https://rivet-web-ten.vercel.app/Amentor-coder",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10001 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.715Z",
+        "url": "https://rivet-web-ten.vercel.app/api/auth/providers",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10001 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.717Z",
+        "url": "https://rivet-web-ten.vercel.app/verify",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10000 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.718Z",
+        "url": "https://rivet-web-ten.vercel.app/_next/static/css/c753ec8cff308715.css",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10001 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.720Z",
+        "url": "https://rivet-web-ten.vercel.app/api/auth/session",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10002 milliseconds"
+      },
+      {
+        "checkedAt": "2026-11-21T13:41:56.722Z",
+        "url": "https://rivet-web-ten.vercel.app/_next/static/chunks/webpack-214c384d4f5c1c1e.js",
+        "requestConfiguration": "Normal DNS and standard HTTPS",
+        "curlExitCode": 28,
+        "message": "curl: (28) Connection timed out after 10002 milliseconds"
+      }
+    ],
+    "availabilityObservation": "Intermittent connection timeouts were observed from this checking environment. Successful responses establish reachable application routes at the recorded times. These observations do not establish a unique root cause, uninterrupted uptime or global availability.",
+    "earlierStandardHttpsSpotCheck": {
+      "captureCompletedAt": "2026-11-21T13:35:13.440Z",
+      "url": "https://rivet-web-ten.vercel.app/",
+      "requestConfiguration": "Normal DNS and standard HTTPS",
+      "httpStatus": 200,
+      "certificateVerified": true,
+      "expectedContentMatched": true,
+      "responseSha256": "dd8d8ec0d90a36aee2e3492ec36c5e55904f3ac4ecefed90deb1df3277154ddf"
+    }
+  },
+  "merges": [
+    {
+      "number": 3,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/pull/3",
+      "merged": true,
+      "mergedAt": "2026-11-21T01:28:54Z",
+      "mergeCommit": "92d648fa43970fad7b30bf4d951e19ea284c166c"
+    },
+    {
+      "number": 4,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/pull/4",
+      "merged": true,
+      "mergedAt": "2026-11-21T04:34:18Z",
+      "mergeCommit": "a17f81017d41b38db8baff7e1497c1a4d257ba18"
+    }
+  ],
+  "release": {
+    "tag": "cli-v0.1.0-rc.3",
+    "url": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.3",
+    "publishedAt": "2026-11-21T01:43:40Z",
+    "draft": false,
+    "prerelease": true,
+    "workflow": {
+      "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44851633570",
+      "conclusion": "success"
+    },
+    "tagChecks": {
+      "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44851633573",
+      "conclusion": "success"
+    },
+    "publicAssetCount": 8,
+    "artifacts": [
+      {
+        "name": "rivet-cli-0.1.0.tgz",
+        "bytes": 591971,
+        "sha256": "301028f135be4cd10f5df31a69e386fecc30ff546f94d7b85f92e41adbd3ba0b",
+        "matchesOriginalDownloadedArtifact": true,
+        "checksumFilePublished": true
+      },
+      {
+        "name": "rivet-v0.1.0-linux-x64",
+        "bytes": 129699008,
+        "sha256": "259c28e55fc5e4ec5c1c347a5df317d2ca4da041f90533cb3a131ff2ba3b49a3",
+        "matchesOriginalDownloadedArtifact": true,
+        "checksumFilePublished": true
+      },
+      {
+        "name": "rivet-v0.1.0-darwin-arm64",
+        "bytes": 124391680,
+        "sha256": "6208881fc1cd5b0d382444660789056e1797016d1739129cf9c2d8da6701d0c8",
+        "matchesOriginalDownloadedArtifact": true,
+        "checksumFilePublished": true
+      },
+      {
+        "name": "rivet-v0.1.0-win32-x64.exe",
+        "bytes": 96814592,
+        "sha256": "caa689780b913a273cf2a2c9cc4ffa914043a2674ad38ea8eac5566d46928724",
+        "matchesOriginalDownloadedArtifact": true,
+        "checksumFilePublished": true
+      }
+    ],
+    "archiveRedownload": {
+      "checkedAt": "2026-11-21T13:42:00.239Z",
+      "sha256": "301028f135be4cd10f5df31a69e386fecc30ff546f94d7b85f92e41adbd3ba0b",
+      "matchesPublishedDigest": true
+    },
+    "nativeExecutablesRedownloadedDuringThisFollowUp": false
+  },
+  "chain": {
+    "checkedAt": "2026-11-21T13:41:48.856Z",
+    "network": "ckb-testnet",
+    "rpcUrl": "https://testnet.ckb.dev/",
+    "mapping": {
+      "transactionHash": "0x09e362fcb0c7c61e04a2d1266ce10cc9474a819b45b0224670171d2487251010",
+      "status": "committed",
+      "outputIndex": 0,
+      "blockHeight": "23131676",
+      "blockHash": "0x37f8473e2094424e342319c9f9c069cded3cad434d7fb2a8b729b3b598236629",
+      "cellStatus": "live",
+      "expectedData": "0x52564d01b48332694b9924e211e1e309ab5eb0662b0d755e0d25a7f90ee5829827e7d792",
+      "dataMatchesSignedMapping": true
+    },
+    "latestAcceptanceBackup": {
+      "transactionHash": "0x707f7244eb11df3e8928a0d490dafee3d315220ffa0db575f03b508b654b9d65",
+      "status": "committed",
+      "outputIndex": 0,
+      "blockHeight": "23131463",
+      "cellStatus": "live"
+    },
+    "transactionSignedOrBroadcastDuringThisFollowUp": false
+  },
+  "priorEvidenceIntegrity": {
+    "manifest": "SHA256SUMS.json",
+    "checkedAt": "2026-11-21T13:42:04.598Z",
+    "fileCount": 36,
+    "allMatch": true,
+    "manifestSha256": "d5e068119d2a2df28d2cb245b45c78ae8379d4a4af71ff2818224bb43f80d29e"
+  },
+  "scope": {
+    "fundedPhaseOneImplementationAndProjectAcceptance": "Original recorded acceptance complete; a post-acceptance published CLI compatibility follow-up remains open",
+    "remainingFundedPhaseOneAcceptanceStep": "Publish and verify a CLI preview containing the existing unchanged-backup fix, then obtain community/reviewer review and grant milestone sign-off",
+    "fullWalletAndOAuthAcceptanceRepeated": false,
+    "exactAndAttributionRecoveryRepeated": false,
+    "nativePlatformInstalledCommandTestsRepeated": false,
+    "originalAcceptanceRecordsRetained": true,
+    "independentlyAuditedOrMainnetReady": false,
+    "publicationOfThisFollowUp": "Prepared locally; publication requires committing and pushing the updated report and evidence",
+    "compatibilityEvidence": "published-cli-compatibility-recheck.json"
+  },
+  "resolutionAfterOriginalVerification": {
+    "status": "resolved",
+    "verifiedAt": "2026-11-21T14:23:30.032Z",
+    "release": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.4",
+    "tag": "cli-v0.1.0-rc.4",
+    "publicReleaseVerification": "rc4-public-release-verification.json",
+    "installedCommandVerification": "rc4-installed-command-verification.json",
+    "publishedNpmRegressionPassed": true,
+    "communityReviewAndSignOffPending": true
+  }
+}

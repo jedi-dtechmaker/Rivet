@@ -155,10 +155,12 @@ export async function main(argv = process.argv.slice(2), context = {}) {
   if (command === 'restore' && values.mode === 'attribution' && (!values['email-map'] || !values['signing-key'])) throw new Error('Use --email-map mappings.json and --signing-key owner-key.pem for attribution restore.');
   if (command === 'verify-mapping' && (!values.mapping || !values['owner-key'] || !values.target)) throw new Error('Use --mapping, --owner-key, --proof and --target for attribution verification.');
   let proof;
+  let recoveryReporter;
   if (values.proof) proof = parseProof(JSON.parse(await readFile(resolve(cwd, values.proof), 'utf8')));
   else if (command === 'restore') {
     subject = subject ? repositoryName(subject) : await currentRepository(cwd);
-    const result = await (await authenticated())(`/api/cli/status?repo=${encodeURIComponent(subject)}&includeSecrets=true`);
+    recoveryReporter = await authenticated();
+    const result = await recoveryReporter(`/api/cli/status?repo=${encodeURIComponent(subject)}&includeSecrets=true`);
     if (result.status !== 'confirmed' || !result.proof) throw new Error('No confirmed backup is available. Use rivet status again after confirmation.');
     proof = parseProof(result.proof);
   } else throw new Error('Provide --proof recovery.json. Verification does not query the original repository.');
@@ -184,15 +186,22 @@ export async function main(argv = process.argv.slice(2), context = {}) {
     } finally { await rm(temp, { recursive: true, force: true }); }
     return;
   }
+  const reportRecovery = async () => {
+    if (!recoveryReporter) return;
+    try { await recoveryReporter('/api/cli/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repository: subject }), signal: AbortSignal.timeout(5000) }); }
+    catch { output.write('Restore succeeded; Rivet could not queue its notification.\n'); }
+  };
   if (command === 'restore' && values.mode === 'attribution') {
     const mappings = JSON.parse(await readFile(resolve(cwd, values['email-map']), 'utf8'));
     const key = await readFile(resolve(cwd, values['signing-key']), 'utf8');
     const result = await materializeBundle(proof, { bundle: values.bundle && resolve(cwd, values.bundle), gateway: values.gateway, maxBytes: values['max-bytes'] },
       file => restoreAttribution(file, proof, target, mappings, key));
+    await reportRecovery();
     log(JSON.stringify({ valid: true, mode: 'attribution', sourceAnchor: anchor, ...result, anchored: false }, null, 2)); return;
   }
   const bundle = await materializeBundle(proof, { bundle: values.bundle && resolve(cwd, values.bundle), gateway: values.gateway, maxBytes: values['max-bytes'] },
     file => verifyBundle(file, proof, target));
+  if (command === 'restore') await reportRecovery();
   log(JSON.stringify({ valid: true, network: 'ckb-testnet', ...anchor, ...bundle,
     ...(target ? { restored: target, bare: true, nextStep: 'Use git clone <restored-path> <new-working-directory> to get working files.' } : {}) }, null, 2));
 }

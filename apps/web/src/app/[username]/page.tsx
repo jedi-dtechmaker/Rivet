@@ -7,7 +7,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import ProfileRepoListClient from './ProfileRepoListClient';
 import { PublicIdentity } from '@/components/PublicIdentity';
+import { PublicVellumBadge, PublicVellumIdentity, PublicVellumProvider } from '@/components/PublicVellumIdentity';
 import CopyAddressClient from './CopyAddressClient';
+import { vellumFeatureEnabled } from '@/lib/vellum-feature';
 
 export default async function PublicProfilePage({ params: pendingParams }: { params: Promise<{ username: string }> }) {
   const params = await pendingParams;
@@ -49,7 +51,8 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
     ? session.user.image 
     : `https://github.com/${params.username}.png`;
 
-  return (
+  const showVellum = user.isProfilePublic && vellumFeatureEnabled();
+  const profile = (
     <div className={styles.profile_container}>
       
       {/* Profile Header */}
@@ -61,6 +64,7 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
         <div className={styles.user_info}>
           <h1 className={styles.username}>
             {params.username}
+            {showVellum && <PublicVellumBadge />}
             {securedRepos > 0 && (
               <span title="Secured Developer" style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '12px', background: 'var(--color-success-bg)', color: 'var(--color-success)', padding: '4px 10px', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 'bold' }}>
                 <ShieldCheck size={14} style={{ marginRight: '4px' }} />
@@ -98,6 +102,7 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
       </div>
 
       {user.isProfilePublic && <PublicIdentity username={params.username} />}
+      {showVellum && <PublicVellumIdentity />}
 
       {/* Repositories Section */}
       <div className={styles.repos_section}>
@@ -119,4 +124,8 @@ export default async function PublicProfilePage({ params: pendingParams }: { par
       
     </div>
   );
+
+  return showVellum ? (
+    <PublicVellumProvider username={params.username} enabled>{profile}</PublicVellumProvider>
+  ) : profile;
 }

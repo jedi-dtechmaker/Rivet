@@ -1,6 +1,16 @@
 # Milestone 2 live acceptance — November 21, 2026
 
-Status: Milestone 2 implementation and project acceptance are complete. The live v2 backups, exact recovery, attribution recovery, signed mapping and separate testnet anchor, negative checks, production deployment, and public `cli-v0.1.0-rc.3` release are verified. The owner selected GitHub source publication for the final documentation and public evidence. Funded Phase One project delivery is complete; community/reviewer sign-off remains separate. The next proposed scope is [Phase Two production readiness](./PHASE_TWO_PLAN.md).
+Status: The original Milestone 2 implementation and project acceptance run are complete. The subsequent unchanged-backup waiting compatibility issue is resolved in published `cli-v0.1.0-rc.4`, whose platform release jobs and tag checks passed. Independent public npm installed-command verification passes; the production homepage responds HTTP 200. Community/reviewer review and grant milestone sign-off remain for funded Phase One. The original real-testnet acceptance records below are preserved separately from the later fixture checks and rc.4 release verification. Phase Two/mainnet work remains separate.
+
+## November 21 verification follow-up
+
+Production remains on `a17f81017d41b38db8baff7e1497c1a4d257ba18` with successful Vercel and current-source checks. The original [production recheck](./evidence/milestone-two-2026-11-21/production-release-anchor-recheck.json) records HTTP 200 responses, eight intermittent standard-HTTPS timeouts, successful TLS 1.2 retries, and live mapping/backup anchor outputs. A later normal-DNS, standard-HTTPS homepage check also returned HTTP 200. No production restart or redeployment was performed.
+
+The [original compatibility comparison](./evidence/milestone-two-2026-11-21/published-cli-compatibility-recheck.json) exposed rc.3's waiting failure on unchanged history. **Public rc.4 now includes the existing source fix.** The [release verification](./evidence/milestone-two-2026-11-21/rc4-public-release-verification.json) records successful Linux/macOS/Windows release jobs and separate tag checks, the downloaded npm archive's matching SHA-256, and published checksum/GitHub-digest agreement. Full direct native downloads did not complete locally; their execution is established by the successful platform matrix.
+
+The [installed-command verification](./evidence/milestone-two-2026-11-21/rc4-installed-command-verification.json) proves the downloaded npm CLI completes an unchanged backup and exports the matching v2 proof. A local Linux source build passes the same regression; the full local CLI suite passes all 20 tests. These runs use local HTTP/RPC fixtures and generated disposable data. They do not repeat the original real-wallet or full live-chain acceptance and create no real transaction.
+
+The public CLI compatibility action is complete. Community/reviewer review and grant milestone sign-off remain. The [updated report](./PROGRESS_UPDATE_2026-11-21.md#november-21-production-release-and-compatibility-recheck), follow-up evidence and additional test changes are prepared locally; the rc.4 application release itself is already public.
 
 ## Repository and artifacts
 

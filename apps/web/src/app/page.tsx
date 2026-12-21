@@ -6,6 +6,13 @@ import { ArrowRight, Github, Lock, History, Database, ShieldCheck, ChevronRight 
 import { signIn, useSession } from 'next-auth/react';
 import styles from './page.module.css';
 
+const infrastructureLogos = [
+  { name: 'GitHub', src: 'https://cdn.simpleicons.org/github/8d949a' },
+  { name: 'IPFS', src: 'https://cdn.simpleicons.org/ipfs/8d949a' },
+  { name: 'Nervos CKB', src: 'https://cdn.simpleicons.org/nervos/8d949a' },
+  { name: 'JoyID', src: '/joyid-mark.png' },
+];
+
 export default function Home() {
   const { data: session } = useSession();
   const router = useRouter();
@@ -72,6 +79,42 @@ export default function Home() {
             <div className={styles['hero__terminal-line']}>
               <span className={styles['hero__terminal-prompt']}>~ ❯</span>
               <span className={styles['hero__terminal-cmd']}><span style={{animation: 'pulse 1s infinite'}}>█</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.proofStrip} aria-label="Rivet at a glance">
+        <div className={styles.proofStrip__inner}>
+          <div className={styles.proofStrip__metrics}>
+            <div className={styles['proofStrip__metric']}>
+              <strong>1</strong>
+              <span>workspace for your backups</span>
+            </div>
+            <div className={styles['proofStrip__metric']}>
+              <strong>3</strong>
+              <span>layers of backup proof</span>
+            </div>
+            <div className={styles['proofStrip__metric']}>
+              <strong>0</strong>
+              <span>wallet required to start</span>
+            </div>
+          </div>
+          <div className={styles.proofStrip__stack}>
+            <span className={styles.proofStrip__label}>Built on open infrastructure</span>
+            <div className={styles.proofStrip__marquee} aria-label="GitHub, IPFS, Nervos CKB, and JoyID">
+              <div className={styles.proofStrip__track}>
+                {[0, 1].map(copy => (
+                  <div className={styles.proofStrip__marks} aria-hidden={copy === 1} key={copy}>
+                    {infrastructureLogos.map(logo => (
+                      <span className={styles.proofStrip__mark} key={`${copy}-${logo.name}`}>
+                        <img src={logo.src} alt="" />
+                        <span>{logo.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
