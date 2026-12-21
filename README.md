@@ -32,6 +32,14 @@ Rivet anchors repository state by a CKB block height. Exact restore preserves th
 | **Verify** | Independently check repository commitments against CKB; developer identity has a separate optional CoTA proof |
 | **Own** | Mint an optional JoyID-owned Spore passport on testnet |
 
+## Rivet Forge — optional AI workspace
+
+Rivet Forge is an optional dashboard assistant for understanding backed-up repositories. The first release is behind `RIVET_FORGE_ENABLED` and uses OpenRouter's free router through a server-side `OPENROUTER_API_KEY`.
+
+Forge verifies the selected backup's CKB anchor, reads only explicitly selected UTF-8 text files, blocks recovery and credential material, previews the exact context, and requires consent before sending a question. It returns explanations and suggestions; it cannot push, restore, or modify a repository.
+
+Enable it locally or on a preview deployment with `RIVET_FORGE_ENABLED=true` and `OPENROUTER_API_KEY=<server-only key>`. The API key must stay in server environment variables and must never be exposed to the browser. See [docs/FORGE.md](docs/FORGE.md) for the flow and safety boundaries.
+
 ---
 
 ## 🏛️ Architecture Overview

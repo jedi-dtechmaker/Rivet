@@ -14,17 +14,19 @@ import {
   Package,
   Star,
   Fingerprint,
+  Sparkles,
   ArrowUpRight,
   X,
 } from 'lucide-react';
 import { useSidebar } from '@/contexts/SidebarContext';
 import styles from './Sidebar.module.css';
 
-const groups = [
+const groups = (forgeEnabled: boolean) => [
   {
     label: 'Workspace',
     items: [
       { label: 'Repositories', icon: Book, href: '/dashboard' },
+      ...(forgeEnabled ? [{ label: 'Forge', icon: Sparkles, href: '/dashboard/forge' }] : []),
       { label: 'Developer identity', icon: Fingerprint, href: '/dashboard/identity' },
       { label: 'Profile', icon: User, href: '/profile' },
     ],
@@ -40,7 +42,7 @@ const groups = [
   },
 ];
 
-export function Sidebar() {
+export function Sidebar({ forgeEnabled = false }: { forgeEnabled?: boolean }) {
   const { wallet } = ccc.useCcc();
   const { data: session } = useSession();
   const { isSidebarOpen, setSidebarOpen } = useSidebar();
@@ -142,7 +144,7 @@ export function Sidebar() {
           <span className={styles.connectionDot} aria-hidden="true" />
         </div>
         <nav className={styles.nav} aria-label="Your account">
-          {groups.map((group) => (
+            {groups(forgeEnabled).map((group) => (
             <div className={styles.navGroup} key={group.label}>
               <p className={styles.groupLabel}>{group.label}</p>
               {group.items.map(({ label, href, icon: Icon }) => (
