@@ -110,8 +110,8 @@ export async function completeBackupJob(id: string, repository: string, txHash: 
       encryptionIv: result.encryptionIv, commitCount: result.commitsProcessed,
       ...(result.githubNumericId ? { githubNumericId: result.githubNumericId } : {}) } });
     if (changed.count !== 1) throw new Error('Backup predecessor advanced. Reconcile the saved job before updating the repository.');
-    await transaction.workerDispatch.update({ where: { id }, data: { state: 'completed' } });
-    return { job, result, replayed: false };
+    const completed = await transaction.workerDispatch.update({ where: { id }, data: { state: 'completed' } });
+    return { job: completed, result, replayed: false };
   });
 }
 
