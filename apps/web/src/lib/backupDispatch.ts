@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { reserveWorkerDispatch } from '@/lib/worker-quota';
 import { prisma } from '@/lib/db';
+import { PRIVATE_BACKUP_MESSAGE } from '@/lib/public-repository';
 
 /**
  * Dispatches jobs to the Rivet GitHub Actions workers.
@@ -159,6 +160,17 @@ export async function dispatchBackup(
   previousOutpoint?: string | null,
   options: { deliveryId?: string } = {},
 ): Promise<DispatchResult> {
+  // Keep the public-only policy at the dispatch boundary too. This protects
+  // callback, CLI, webhook, and future callers even if a client sends a false
+  // `isPrivate` flag or an old private record still exists in the database.
+  const savedRepository = await prisma.repository.findFirst({
+    where: { userId, fullName: { equals: repoFullName, mode: 'insensitive' } },
+    select: { isPrivate: true },
+  });
+  if (savedRepository?.isPrivate) {
+    return { ok: false, status: 403, error: PRIVATE_BACKUP_MESSAGE };
+  }
+
   const appUrl = resolveAppUrl();
   if (!appUrl) {
     console.error('[backup] Cannot resolve the app URL for the worker callback');

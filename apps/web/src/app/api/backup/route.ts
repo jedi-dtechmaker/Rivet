@@ -25,7 +25,6 @@ export async function POST(req: NextRequest) {
     if (!isValidRepoFullName(repoFullName)) {
       return NextResponse.json({ error: 'Invalid repoFullName' }, { status: 400 });
     }
-    if (body.isPrivate === true) return NextResponse.json({ error: PRIVATE_BACKUP_MESSAGE }, { status: 403 });
 
     const user = await db.findUserByGithubId(session.user.id);
     if (!user) {
@@ -34,6 +33,11 @@ export async function POST(req: NextRequest) {
     const access = await readPublicRepository(repoFullName, session.accessToken);
     if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
     const githubRepo = access.repository;
+    // The repository visibility comes from GitHub, never from the browser payload.
+    // Private backups remain disabled until the VPS worker is available.
+    if (githubRepo.private !== false) {
+      return NextResponse.json({ error: PRIVATE_BACKUP_MESSAGE }, { status: 403 });
+    }
     const githubNumericId = Number.isSafeInteger(githubRepo.id) && githubRepo.id! > 0 ? String(githubRepo.id) : undefined;
     if (String(githubRepo.owner?.id) !== session.user.id && !githubRepo.permissions?.push && !githubRepo.permissions?.admin) {
       return NextResponse.json({ error: 'Choose a repository you own or have write access to.' }, { status: 403 });
