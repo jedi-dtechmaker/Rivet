@@ -1,16 +1,16 @@
 {
-  "status": "Milestone 2 implementation and project acceptance complete",
+  "status": "Milestone 2 original acceptance complete; published rc.4 compatibility fix verified; community/reviewer sign-off pending",
   "completedDate": "2026-11-21",
   "timezone": "Africa/Lagos",
   "phaseOneProjectDelivery": "complete",
   "communityReviewerSignOff": "separate and pending",
-  "release": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.3",
+  "release": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.4",
   "evidenceDirectory": "docs/evidence/milestone-two-2026-11-21",
   "acceptanceReport": "docs/MILESTONE_TWO_LIVE_ACCEPTANCE_2026-11-21.md",
   "nextPhasePlan": "docs/PHASE_TWO_PLAN.md",
-  "releaseWorkflow": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44851633570",
-  "releaseChecks": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44851633573",
-  "productionCommit": "92d648fa43970fad7b30bf4d951e19ea284c166c",
+  "releaseWorkflow": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142",
+  "releaseChecks": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148",
+  "productionCommit": "a17f81017d41b38db8baff7e1497c1a4d257ba18",
   "mappingTransaction": "0x09e362fcb0c7c61e04a2d1266ce10cc9474a819b45b0224670171d2487251010",
   "mappingOutputIndex": 0,
   "mappingBlockHeight": "23131676",
@@ -21,6 +21,50 @@
   "recoveryCommitCount": 3,
   "recoveryRefCount": 3,
   "verifiedPublicArtifacts": [
+    {
+      "name": "rivet-cli-0.1.0.tgz",
+      "sha256": "d54f9bd1bdbe5bcd7a4c606f769f464456822f8abce7e659175612b2f2ec513f",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "independentlyDownloadedAndHashed": true
+    },
+    {
+      "name": "rivet-v0.1.0-darwin-arm64",
+      "sha256": "19bb27749c4b42eb153a10a13ba427803c9e8feb8772a5428b245cc357198ecd",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "independentlyDownloadedAndHashed": false
+    },
+    {
+      "name": "rivet-v0.1.0-linux-x64",
+      "sha256": "fbb6a544c5e83cb21e6d5091c588b5f72cdfbe75da08ade63ed1665a50bd90e7",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "independentlyDownloadedAndHashed": false
+    },
+    {
+      "name": "rivet-v0.1.0-win32-x64.exe",
+      "sha256": "e95f2d5bf40b5a9c8b949bee04b1ece3985dc2287421b0ca58f773bf283ddf3d",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "independentlyDownloadedAndHashed": false
+    }
+  ],
+  "evidencePublicationChannel": "Owner-requested GitHub repository source publication",
+  "updatedSourceDocumentation": "Original acceptance documentation was committed with the public evidence directory; this follow-up is prepared locally",
+  "originalPhaseOneProjectDelivery": "complete",
+  "originalProductionCommit": "92d648fa43970fad7b30bf4d951e19ea284c166c",
+  "followUpVerifiedAt": "2026-11-21T14:23:30.032Z",
+  "productionRecheck": "production-release-anchor-recheck.json",
+  "compatibilityRecheck": "published-cli-compatibility-recheck.json",
+  "technicalFollowUp": {
+    "status": "complete",
+    "action": "Published rc.4 at the existing verified main commit; release matrix and tag checks pass; the public npm archive passes the installed unchanged-backup regression",
+    "sourceFixAlreadyPresent": true,
+    "refreshedPublicCliReleaseRequired": false,
+    "resolvedBy": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.4"
+  },
+  "onlyCommunityReviewRemaining": true,
+  "latestVerificationScope": "Current release CI on all platforms, independently installed public npm archive, local Linux build, full 20-test local CLI suite and normal-HTTPS homepage check. Native bytes were not fully downloaded independently, and real-wallet/live-chain acceptance was not repeated.",
+  "followUpPublication": "The rc.4 application release is public. Updated report, evidence, and added regression assertion are saved locally and have not been committed or pushed.",
+  "originalRelease": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.3",
+  "originalVerifiedPublicArtifacts": [
     {
       "name": "rivet-cli-0.1.0.tgz",
       "sha256": "301028f135be4cd10f5df31a69e386fecc30ff546f94d7b85f92e41adbd3ba0b"
@@ -38,6 +82,6 @@
       "sha256": "caa689780b913a273cf2a2c9cc4ffa914043a2674ad38ea8eac5566d46928724"
     }
   ],
-  "evidencePublicationChannel": "Owner-requested GitHub repository source publication",
-  "updatedSourceDocumentation": "Committed with the public evidence directory"
+  "fixedReleaseVerification": "rc4-public-release-verification.json",
+  "installedCommandVerification": "rc4-installed-command-verification.json"
 }

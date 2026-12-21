@@ -57,6 +57,29 @@ test('v2 CLI restore verifies chain, decrypted bytes, commits, branches and anno
     assert.equal(result.bundleSha256, proof.bundleSha256);
     assert.deepEqual((await git(['log', '--all', '--format=%H'], target)).stdout.trim().split('\n').sort(), [...commits].sort());
     await git(['fsck', '--full', '--strict'], target);
+    // Signed-in recovery reports completion only after the mirror exists.
+    const onlineTarget = join(temp, 'online-restored.git');
+    const reports = [];
+    const request = async (url, options = {}) => {
+      const address = new URL(url);
+      if (address.hostname === 'rivet.example') {
+        assert.equal(options.headers.Authorization, 'Bearer test-token');
+        if (address.pathname === '/api/cli/status') return Response.json({ status: 'confirmed', proof });
+        assert.equal(address.pathname, '/api/cli/recovery');
+        await access(onlineTarget);
+        reports.push(JSON.parse(options.body));
+        return Response.json({ acknowledged: true });
+      }
+      assert.equal(address.hostname, 'independent.example');
+      const { method } = JSON.parse(options.body);
+      return Response.json({ result: method === 'get_header' ? { number: '0x2a', hash: blockHash } : {
+        tx_status: { status: 'committed', block_hash: blockHash }, transaction: { hash: txHash, outputs_data: [anchorData] },
+      } });
+    };
+    await main(['restore', 'owner/repo', '--bundle', encryptedPath, '--rpc', 'https://independent.example', '--target', onlineTarget], {
+      env: { RIVET_CONFIG_DIR: join(temp, 'config'), RIVET_URL: 'https://rivet.example', RIVET_TOKEN: 'test-token' }, request,
+    });
+    assert.deepEqual(reports, [{ repository: 'owner/repo' }]);
     await assert.rejects(verifyBundle(alteredBundle, proof), /anchored SHA-256/);
     await assert.rejects(verifyBundle(alteredBundle, { ...proof, bundleSha256: alteredHash }), /anchored refs hash/);
     // Recovery metadata cannot substitute a different bundle, CID, count or proof version.

@@ -1,0 +1,88 @@
+{
+  "verifiedAt": "2026-11-21T13:52:47.872Z",
+  "timezone": "Africa/Lagos",
+  "verificationDate": "2026-11-21",
+  "method": "Imported the checksum-verified published npm archive and current source CLI; exercised both against the same injected in-memory HTTP responses",
+  "publicRelease": "cli-v0.1.0-rc.3",
+  "archiveSha256": "301028f135be4cd10f5df31a69e386fecc30ff546f94d7b85f92e41adbd3ba0b",
+  "fixture": "Backup accepted with previousTxHash equal to the subsequently confirmed unchanged snapshot; status response includes unchanged=true",
+  "fixtureTimeoutSeconds": 1,
+  "fixtureProofProtocol": "rivet-backup-proof-v2",
+  "outcome": "Published rc.3 waiting backup times out on an unchanged confirmed snapshot; current source completes and identifies its job. Published rc.3 status still returns the confirmed proof.",
+  "liveServerContacted": false,
+  "realCredentialsUsed": false,
+  "transactionCreated": false,
+  "installedCommandInvoked": false,
+  "cases": [
+    {
+      "client": "Published cli-v0.1.0-rc.3",
+      "command": "backup",
+      "completed": false,
+      "error": "Backup is still pending. Use rivet status; do not dispatch another backup.",
+      "statusRequests": [
+        {
+          "pathname": "/api/cli/status",
+          "method": "GET",
+          "jobId": null
+        }
+      ],
+      "returnedConfirmedProof": false
+    },
+    {
+      "client": "Current source at f997aa8138aa117220c1b832325f3840e14ed41e",
+      "command": "backup",
+      "completed": true,
+      "statusRequests": [
+        {
+          "pathname": "/api/cli/status",
+          "method": "GET",
+          "jobId": "fixture-unchanged-job"
+        }
+      ],
+      "returnedConfirmedProof": true
+    },
+    {
+      "client": "Published cli-v0.1.0-rc.3",
+      "command": "status",
+      "completed": true,
+      "statusRequests": [
+        {
+          "pathname": "/api/cli/status",
+          "method": "GET",
+          "jobId": null
+        }
+      ],
+      "returnedConfirmedProof": true
+    }
+  ],
+  "currentSourceFixAlreadyPresent": true,
+  "refreshedPublicCliReleaseRequired": true,
+  "temporaryWorkaround": "Use rivet backup --no-wait and inspect rivet status separately; export recovery material with rivet status --proof-out /private/path/recovery.json",
+  "remainingAction": "Publish a new CLI preview containing the existing source fix and run the platform/installed-command release checks. Preserve the rc.3 assets and original acceptance evidence.",
+  "releaseListing": {
+    "checkedAt": "2026-11-21T13:47:50.092Z",
+    "source": "https://api.github.com/repos/jedi-dtechmaker/Rivet/releases?per_page=10",
+    "publishedReleases": [
+      {
+        "tag": "cli-v0.1.0-rc.3",
+        "publishedAt": "2026-11-21T01:43:40Z"
+      },
+      {
+        "tag": "cli-v0.1.0-rc.2",
+        "publishedAt": "2026-11-18T11:02:46Z"
+      }
+    ],
+    "newerPublicCliPreviewFound": false,
+    "requestObservation": "The initial standard HTTPS request timed out; a normal-DNS TLS 1.2 retry returned HTTP 200."
+  },
+  "resolutionAfterOriginalVerification": {
+    "status": "resolved",
+    "verifiedAt": "2026-11-21T14:23:30.032Z",
+    "release": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.4",
+    "tag": "cli-v0.1.0-rc.4",
+    "publicReleaseVerification": "rc4-public-release-verification.json",
+    "installedCommandVerification": "rc4-installed-command-verification.json",
+    "publishedNpmRegressionPassed": true,
+    "communityReviewAndSignOffPending": true
+  }
+}

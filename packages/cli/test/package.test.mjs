@@ -55,6 +55,7 @@ test('packed CLI installs offline and logs in, detects another project, backs up
       merkleRoot: commitRoot([...commits].sort()), refsHash: refsCommitment(refs), bundleSha256: sha256(bytes), commitCount: commits.length,
       ipfsCid: `bafy${'a'.repeat(40)}`, encryptionKey: key.toString('hex'), encryptionIv: iv.toString('hex') };
     let mappingTransaction;
+    const recoveryReports = [];
     server = createServer(async (request, response) => {
       let body = ''; for await (const chunk of request) body += chunk;
       const url = new URL(request.url, 'http://127.0.0.1');
@@ -62,6 +63,11 @@ test('packed CLI installs offline and logs in, detects another project, backs up
       if (url.pathname.startsWith('/api/')) {
         assert.equal(request.headers.authorization, 'Bearer disposable_package_token');
         if (url.pathname === '/api/cli/account') { response.end(JSON.stringify({ githubId: '1001', username: 'Developer' })); return; }
+        if (url.pathname === '/api/cli/recovery') {
+          assert.equal(request.method, 'POST');
+          recoveryReports.push(JSON.parse(body).repository);
+          response.end(JSON.stringify({ acknowledged: true })); return;
+        }
         if (url.pathname === '/api/cli/backup') {
           assert.equal(JSON.parse(body).repoFullName, proof.repository);
           response.end(JSON.stringify({ accepted: true, jobId: 'installed-unchanged-backup', startedAt: '2026-11-21T12:00:00Z', previousTxHash: proof.txHash })); return;
@@ -108,6 +114,7 @@ test('packed CLI installs offline and logs in, detects another project, backs up
     const recoveryDirectory = join(directory, 'recovery'); await mkdir(recoveryDirectory);
     const result = JSON.parse(await run(['restore', 'Owner/project', '--bundle', encryptedFile, '--rpc', rpcUrl], recoveryDirectory));
     assert.equal(result.valid, true); assert.equal(result.bare, true); assert.deepEqual(result.refs, refs);
+    assert.deepEqual(recoveryReports, ['Owner/project']);
     assert.equal(await realpath(result.restored), await realpath(join(recoveryDirectory, 'project-restored.git')));
     await git(['fsck', '--full', '--strict'], result.restored);
     await run(['logout'], directory);
@@ -120,6 +127,7 @@ test('packed CLI installs offline and logs in, detects another project, backs up
     const attribution = JSON.parse(await run(['restore', 'Owner/project', '--mode', 'attribution', '--proof', recovery, '--bundle', encryptedFile,
       '--rpc', rpcUrl, '--target', attributionTarget, '--email-map', emails, '--signing-key', ownerKey], directory));
     assert.equal(attribution.anchored, false);
+    assert.equal(recoveryReports.length, 1, 'offline restore does not notify the server');
     const mapping = JSON.parse(await readFile(attribution.mappingFile, 'utf8'));
     const lock = { codeHash: `0x${'11'.repeat(32)}`, hashType: 'type', args: `0x${'22'.repeat(20)}` };
     mappingTransaction = ccc.Transaction.from({ outputs: [{ lock, capacity: ccc.fixedPointFrom(100) }], outputsData: [mappingAnchorData(mapping)] });

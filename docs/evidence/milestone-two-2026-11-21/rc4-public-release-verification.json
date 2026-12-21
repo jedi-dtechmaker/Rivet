@@ -1,0 +1,113 @@
+{
+  "verifiedAt": "2026-11-21T14:23:30.030Z",
+  "timezone": "Africa/Lagos",
+  "tag": "cli-v0.1.0-rc.4",
+  "releaseId": 453731276,
+  "release": "https://github.com/jedi-dtechmaker/Rivet/releases/tag/cli-v0.1.0-rc.4",
+  "publishedAt": "2026-11-21T14:00:02Z",
+  "commit": "a17f81017d41b38db8baff7e1497c1a4d257ba18",
+  "prerelease": true,
+  "draft": false,
+  "workflow": {
+    "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "build (macos-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142/job/136867874128"
+      },
+      {
+        "name": "build (windows-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142/job/136867874321"
+      },
+      {
+        "name": "build (ubuntu-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142/job/136867874397"
+      },
+      {
+        "name": "publish",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423142/job/136868437114"
+      }
+    ]
+  },
+  "tagChecks": {
+    "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "web",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148/job/136867874081"
+      },
+      {
+        "name": "CLI (windows-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148/job/136867874254"
+      },
+      {
+        "name": "CLI (ubuntu-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148/job/136867874276"
+      },
+      {
+        "name": "CLI (macos-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/jedi-dtechmaker/Rivet/actions/runs/44911423148/job/136867874355"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "rivet-cli-0.1.0.tgz",
+      "bytes": 592328,
+      "sha256": "d54f9bd1bdbe5bcd7a4c606f769f464456822f8abce7e659175612b2f2ec513f",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "checksumFileDigestVerified": true,
+      "independentlyDownloadedAndHashed": true,
+      "matchesPublishedChecksum": true,
+      "matchesGitHubDigest": true,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/releases/download/cli-v0.1.0-rc.4/rivet-cli-0.1.0.tgz"
+    },
+    {
+      "name": "rivet-v0.1.0-darwin-arm64",
+      "bytes": 124391680,
+      "sha256": "19bb27749c4b42eb153a10a13ba427803c9e8feb8772a5428b245cc357198ecd",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "checksumFileDigestVerified": true,
+      "independentlyDownloadedAndHashed": false,
+      "downloadedBytesBeforeTimeout": 0,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/releases/download/cli-v0.1.0-rc.4/rivet-v0.1.0-darwin-arm64"
+    },
+    {
+      "name": "rivet-v0.1.0-linux-x64",
+      "bytes": 129699008,
+      "sha256": "fbb6a544c5e83cb21e6d5091c588b5f72cdfbe75da08ade63ed1665a50bd90e7",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "checksumFileDigestVerified": true,
+      "independentlyDownloadedAndHashed": false,
+      "downloadedBytesBeforeTimeout": 0,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/releases/download/cli-v0.1.0-rc.4/rivet-v0.1.0-linux-x64"
+    },
+    {
+      "name": "rivet-v0.1.0-win32-x64.exe",
+      "bytes": 96815104,
+      "sha256": "e95f2d5bf40b5a9c8b949bee04b1ece3985dc2287421b0ca58f773bf283ddf3d",
+      "publishedChecksumMatchesGitHubDigest": true,
+      "checksumFileDigestVerified": true,
+      "independentlyDownloadedAndHashed": false,
+      "downloadedBytesBeforeTimeout": 0,
+      "url": "https://github.com/jedi-dtechmaker/Rivet/releases/download/cli-v0.1.0-rc.4/rivet-v0.1.0-win32-x64.exe"
+    }
+  ],
+  "publishedAssetCount": 8,
+  "allPublishedChecksumValuesMatchGitHubDigests": true,
+  "npmArchiveIndependentlyDownloadedAndHashed": true,
+  "nativeExecutablesVerifiedByPlatformReleaseCI": true,
+  "nativeExecutablesIndependentlyDownloadedAndHashed": false,
+  "independentNativeDownloadObservation": "The three direct native downloads timed out after 240 seconds with partial bytes; subsequent retries encountered DNS failures. Full independent native-byte rehashing is not claimed. The release matrix built and exercised each platform executable successfully, and the downloaded checksum files agree with GitHub asset digests.",
+  "previousReleasePreserved": "cli-v0.1.0-rc.3"
+}

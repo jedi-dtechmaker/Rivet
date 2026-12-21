@@ -44,13 +44,22 @@ const {
 
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
+async function workerResponseError(response, message, url) {
+  let detail = '';
+  try {
+    const value = await response.clone().json();
+    if (typeof value?.error === 'string' && value.error.trim()) detail = ` ${value.error.trim()}`;
+  } catch { /* Some proxies return an empty or non-JSON error body. */ }
+  return responseError(response, `${message}${detail} [${url.pathname}]`);
+}
+
 async function jobRequest(method, payload) {
   const url = new URL('/api/backup/job', CALLBACK_URL);
   if (method === 'GET') { url.searchParams.set('jobId', JOB_ID); url.searchParams.set('repo', REPO_FULL_NAME); }
   return retryRead(async () => {
     const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'x-backup-secret': CALLBACK_SECRET },
       ...(payload ? { body: JSON.stringify({ jobId: JOB_ID, repo: REPO_FULL_NAME, checkpoint: payload }) } : {}), signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw responseError(response, `Backup checkpoint request failed (${response.status}).`);
+    if (!response.ok) throw await workerResponseError(response, `Backup checkpoint request failed (${response.status}).`, url);
     return response.json();
   });
 }
@@ -71,7 +80,7 @@ async function report(payload) {
       body: JSON.stringify({ jobId: JOB_ID, repoFullName: REPO_FULL_NAME, ...payload }),
       signal: AbortSignal.timeout(30000),
     });
-    if (!res.ok) throw responseError(res, `Backup callback failed (${res.status}).`);
+    if (!res.ok) throw await workerResponseError(res, `Backup callback failed (${res.status}).`, new URL(CALLBACK_URL));
     console.log(`[worker] Callback responded ${res.status}`);
   });
 }
@@ -246,6 +255,9 @@ run().catch(async (error) => {
     /x-access-token:[^@]+@/g,
     'x-access-token:***@',
   );
+  if (error?.status === 404 && message.includes('/api/backup/job')) {
+    console.error('[worker] Rivet could not find the saved backup job. Verify the callback URL points to the same deployment and database that created this job, then start a fresh backup.');
+  }
   console.error('[worker] FAILED:', message);
   await report({ success: false, error: 'Backup interrupted. Resume the same saved job if a transaction was prepared.' }).catch(() => {
     console.error('[worker] Failure callback could not be delivered; saved job remains available for reconciliation.');

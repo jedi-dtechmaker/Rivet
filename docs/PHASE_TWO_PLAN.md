@@ -1,6 +1,6 @@
 # Phase Two — Production readiness and private backups
 
-Status — November 21, 2026: funded Phase One implementation and project acceptance are complete. The [milestone checklist](./PHASE_ONE_MILESTONES.md) and [Milestone 2 acceptance record](./MILESTONE_TWO_LIVE_ACCEPTANCE_2026-11-21.md) document the delivered testnet scope. Community/reviewer sign-off remains separate.
+Status — November 21, 2026: the original funded Phase One implementation and project acceptance runs are complete. The post-acceptance unchanged-backup CLI compatibility issue is resolved in published `cli-v0.1.0-rc.4`, as verified in the [updated delivery report](./PROGRESS_UPDATE_2026-11-21.md#november-21-production-release-and-compatibility-recheck). It was a Phase One release follow-up; the production scope below remains separate. The [milestone checklist](./PHASE_ONE_MILESTONES.md) and [Milestone 2 acceptance record](./MILESTONE_TWO_LIVE_ACCEPTANCE_2026-11-21.md) document the delivered testnet scope. Community/reviewer sign-off remains separate.
 
 Phase Two is the remaining proposed production scope from the funded proposal discussion. Its funding, schedule, hosting provider, and implementation milestones still need agreement.
 

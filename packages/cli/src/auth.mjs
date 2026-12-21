@@ -36,7 +36,7 @@ export function serverRequest(server, token, request = fetch) {
     let response;
     try {
       response = await request(new URL(path, server), { ...init, redirect: 'error',
-        headers: { ...init.headers, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(60000) });
+        headers: { ...init.headers, Authorization: `Bearer ${token}` }, signal: init.signal || AbortSignal.timeout(60000) });
     } catch { const error = new Error('Could not reach the Rivet server. Check connectivity and the selected server.'); error.transient = true; throw error; }
     if (response.status === 401) throw new Error('Sign-in was rejected. Sign into the web app with GitHub first, then run rivet login with a token for the same account.');
     if (!response.ok) {
