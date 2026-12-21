@@ -47,15 +47,18 @@ function challengeMessage(input: {
   origin: string;
 }) {
   return [
-    'Link this Vellum identity to your Rivet account.',
+    // Keep this in the same plain wallet-ownership format as the existing
+    // Developer identity challenge. JoyID rejects signing prompts that look
+    // like arbitrary transaction or credential payloads. The DID and its
+    // controller lock remain bound to the server-side challenge row below;
+    // the nonce keeps this short message unique and prevents replay.
+    'Link this JoyID wallet to your Rivet account.',
     `Website: ${input.origin}`,
     'Network: CKB testnet',
     `GitHub account ID: ${input.account}`,
-    `Vellum identity: ${input.did}`,
-    `Controller lock: ${input.controllerLockHash}`,
     `Nonce: ${input.nonce}`,
     `Expires: ${input.expiresAt.toISOString()}`,
-    'This signature verifies wallet ownership for this identity link. It does not authorize spending.',
+    'This signature verifies wallet ownership. It does not authorize spending.',
   ].join('\n');
 }
 

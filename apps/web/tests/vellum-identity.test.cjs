@@ -35,11 +35,13 @@ test('identity challenge binds the immutable account, origin, DID, controller, n
   const challenge = await createVellumIdentityChallenge('user-id', DID, 'https://rivet.example', dependencies());
   assert.equal(challenge.challengeId, 'challenge-id');
   assert.equal(challenge.expiresAt.toISOString(), '2026-11-26T12:05:00.000Z');
-  for (const value of ['https://rivet.example', 'Network: CKB testnet', '1001', DID, LOCK.hash(), 'challenge-id', '2026-11-26T12:05:00.000Z', 'does not authorize spending']) {
+  for (const value of ['https://rivet.example', 'Network: CKB testnet', '1001', 'challenge-id', '2026-11-26T12:05:00.000Z', 'does not authorize spending']) {
     assert.ok(challenge.message.includes(value));
   }
   assert.ok(challenge.message.includes('Website: https://rivet.example'));
   assert.ok(!challenge.message.includes('Origin:'));
+  assert.ok(!challenge.message.includes(DID));
+  assert.ok(!challenge.message.includes(LOCK.hash()));
   assert.equal(saved.controllerLockHash, LOCK.hash());
   assert.equal(saved.message, challenge.message);
 });
