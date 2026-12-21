@@ -1,0 +1,15 @@
+.container { min-width: 0; }
+.row { display: flex; align-items: center; gap: 14px; padding: 20px 0 0; border-top: 1px solid var(--color-border); }
+.copy { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.copy strong { font-size: 12px; font-weight: 500; }
+.copy p { max-width: 52ch; color: var(--color-text-tertiary); font-size: 11px; line-height: 1.8; }
+.state { color: var(--color-text-tertiary); font-size: 10px; }
+.toggle { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border-radius: 9px; }
+.toggle::before { content: ''; position: absolute; width: 36px; height: 21px; border: 1px solid #ffffff16; border-radius: 99px; background: #303034; transition: background .16s; }
+.toggle > span { position: absolute; left: 8px; width: 13px; height: 13px; border-radius: 50%; background: #d4d4d8; transition: transform .16s; }
+.active::before { background: var(--color-brand-primary); border-color: var(--color-brand-primary); }
+.active > span { transform: translateX(15px); background: white; }
+.toggle:disabled { opacity: .4; cursor: not-allowed; }
+.toggle:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 4px; }
+.error { display: block; margin-top: 12px; color: #fb9292; font-size: 11px; line-height: 1.7; }
+@media (prefers-reduced-motion: reduce) { .toggle::before, .toggle > span { transition: none; } }

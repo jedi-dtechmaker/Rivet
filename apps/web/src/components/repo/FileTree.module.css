@@ -1,0 +1,137 @@
+.file_tree {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+}
+
+.tree_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.commit_info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.avatar {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.author {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  flex-shrink: 0;
+}
+
+.message {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.commit_meta {
+  display: flex;
+  gap: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+}
+
+.hash {
+  color: var(--color-brand-primary);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  transition: background var(--transition-fast);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--color-bg-hover);
+}
+
+.col_name {
+  flex: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.link {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
+
+.col_message {
+  flex: 5;
+  color: var(--color-text-secondary);
+}
+
+.truncate {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col_time {
+  flex: 2;
+  text-align: right;
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: 768px) {
+  .col_message {
+    display: none;
+  }
+  .tree_header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .commit_info {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .message {
+    flex: 1 1 100%;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .commit_meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

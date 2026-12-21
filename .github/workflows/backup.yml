@@ -1,0 +1,76 @@
+name: Repo Backup Worker
+
+# Runs the git-heavy backup pipeline (mirror clone -> merkle root -> bundle -> IPFS -> CKB anchor)
+# because Vercel serverless functions have no `git` binary and a 10-60s timeout.
+#
+# Triggered by apps/web/src/app/api/backup/route.ts via the workflow_dispatch API.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repoFullName:
+        description: 'Repository to back up, as owner/repo'
+        required: true
+        type: string
+      jobId:
+        description: 'Job identifier, echoed back on the callback'
+        required: true
+        type: string
+      callbackUrl:
+        description: 'Absolute URL to POST the result to'
+        required: true
+        type: string
+      previousOutpoint:
+        description: 'Existing anchor cell to reuse, as 0x<txHash>:<index>. Empty creates a new cell.'
+        required: false
+        type: string
+      githubToken:
+        description: "The requesting user's GitHub token (masked immediately)"
+        required: false
+        type: string
+
+concurrency:
+  group: rivet-backup-treasury
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Rivet
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Must run before the token is used anywhere, so it never lands in a log.
+      - name: Mask the user token
+        if: ${{ inputs.githubToken != '' }}
+        env:
+          USER_GITHUB_TOKEN: ${{ inputs.githubToken }}
+        run: echo "::add-mask::$USER_GITHUB_TOKEN"
+
+      - name: Run backup worker
+        working-directory: apps/web
+        env:
+          REPO_FULL_NAME: ${{ inputs.repoFullName }}
+          JOB_ID: ${{ inputs.jobId }}
+          CALLBACK_URL: ${{ inputs.callbackUrl }}
+          PREVIOUS_OUTPOINT: ${{ inputs.previousOutpoint }}
+          CALLBACK_SECRET: ${{ secrets.BACKUP_CALLBACK_SECRET || secrets.NEXTAUTH_SECRET }}
+          PINATA_JWT: ${{ secrets.PINATA_JWT }}
+          TREASURY_PRIVATE_KEY: ${{ secrets.TREASURY_PRIVATE_KEY }}
+        run: node scripts/backup-worker.mjs

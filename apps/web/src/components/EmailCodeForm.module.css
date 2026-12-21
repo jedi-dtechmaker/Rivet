@@ -1,0 +1,24 @@
+.container { display: grid; gap: 17px; min-width: 0; }
+.form { display: grid; gap: 11px; min-width: 0; }
+.form > label { font-size: 12px; font-weight: 500; }
+.form input { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid var(--color-border-hover); border-radius: 10px; background: #080809; color: var(--color-text-primary); font: inherit; font-size: 14px; }
+.form input:focus-visible { border-color: #ff550080; outline: 2px solid #ff550025; outline-offset: 2px; }
+.form input::placeholder { color: var(--color-text-muted); }
+.form input.code { text-align: center; font-family: var(--font-mono); font-size: 30px; letter-spacing: .3em; padding: 16px 8px 16px 16px; }
+.form > button { justify-content: center; gap: 8px; min-height: 44px; font-size: 12px; }
+.form p.hint { color: var(--color-text-tertiary); font-size: 11px; line-height: 1.8; }
+.destination { display: flex; align-items: flex-start; gap: 11px; padding: 14px; border: 1px solid #ff550025; border-radius: 10px; background: #ff550007; }
+.destination > svg { flex-shrink: 0; color: #fb915b; margin-top: 2px; }
+.destination strong { font-size: 12px; font-weight: 500; }
+.destination p { margin-top: 4px; font-size: 11px; line-height: 1.8; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.destination p span { color: var(--color-text-primary); }
+.secondary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.secondary button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 11px; color: var(--color-text-secondary); }
+.secondary button:hover { color: var(--color-brand-primary); }
+.secondary button:disabled { opacity: .5; cursor: not-allowed; }
+.error { padding: 12px 14px; border: 1px solid #ef444425; border-radius: 9px; color: #f69e9e !important; background: #ef444408; font-size: 12px; line-height: 1.8; }
+.success { display: flex; gap: 11px; padding: 14px; border: 1px solid #10b98125; border-radius: 10px; background: #10b98108; color: #7fd8ad; }
+.success > svg { flex-shrink: 0; margin-top: 2px; }
+.success strong { font-size: 12px; }
+.success p { margin-top: 4px; font-size: 11px; line-height: 1.8; }
+.container button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 3px; }
