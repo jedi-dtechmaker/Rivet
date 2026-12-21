@@ -47,13 +47,15 @@ function challengeMessage(input: {
   origin: string;
 }) {
   return [
-    'Rivet Vellum identity linking',
-    `Origin: ${input.origin}`,
-    `Account: ${input.account}`,
-    `Identity: ${input.did}`,
-    `Controller: ${input.controllerLockHash}`,
+    'Link this Vellum identity to your Rivet account.',
+    `Website: ${input.origin}`,
+    'Network: CKB testnet',
+    `GitHub account ID: ${input.account}`,
+    `Vellum identity: ${input.did}`,
+    `Controller lock: ${input.controllerLockHash}`,
     `Nonce: ${input.nonce}`,
     `Expires: ${input.expiresAt.toISOString()}`,
+    'This signature verifies wallet ownership for this identity link. It does not authorize spending.',
   ].join('\n');
 }
 
