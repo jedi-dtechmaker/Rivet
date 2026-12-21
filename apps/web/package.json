@@ -21,9 +21,9 @@
     "workers:setup": "node scripts/setup-worker-dispatch.mjs",
     "analytics:setup": "node scripts/setup-analytics.mjs",
     "notifications:setup": "node scripts/setup-notifications.mjs",
-    "release:setup": "pnpm run identity:setup && pnpm run cota:setup && pnpm run workers:setup && pnpm run cota:manifest:setup",
     "vellum:setup": "node scripts/setup-vellum.mjs",
-    "vellum:worker": "node --import tsx scripts/vellum-claims-worker.ts"
+    "vellum:worker": "node --import tsx scripts/vellum-claims-worker.ts",
+    "release:setup": "pnpm run identity:setup && pnpm run cota:setup && pnpm run workers:setup && pnpm run cota:manifest:setup"
   },
   "dependencies": {
     "@ckb-ccc/connector-react": "^2.1.4",

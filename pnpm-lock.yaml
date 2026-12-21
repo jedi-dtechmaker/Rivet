@@ -2570,6 +2570,12 @@ packages:
       '@ckb-ccc/core': ^1.19.1
       '@ckb-ccc/did-ckb': ^0.2.9
 
+  '@vercel/backends@27.0.0':
+    resolution: {integrity: sha512-6FeXnKKY5A4k9r6e1pF8dQgWL6HvtnFDTeVDrtADRQ2/b9F2ThBvwnfuZkWXFeMcSkyEXZZEpjnVgRtUzPqyAA==}
+    peerDependencies:
+      '@ckb-ccc/core': ^1.19.1
+      '@ckb-ccc/did-ckb': ^0.2.9
+
   '@vercel/backends@37.0.2':
     resolution: {integrity: sha512-46V2+X0ddfaNUnP1XogdnH6d3YjZoWqUfIuKogq9YJ9eGWR5FN4Xy+d3M0kfj2G8NZDDMN/bBXpdWBSvpc+Kgg==}
     peerDependencies:
@@ -9189,7 +9195,7 @@ snapshots:
       '@ckb-ccc/did-ckb': 0.2.12(typescript@5.9.3)(zod@4.6.6)
       '@ipld/dag-cbor': 10.0.2
 
-  '@vercel/backends@37.0.2(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@vercel/build-utils@15.15.2)(supports-color@11.0.0)':
+  '@vercel/backends@27.0.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@vercel/build-utils@15.5.0)(supports-color@11.0.0)':
     dependencies:
       '@vercel/build-utils': 15.15.2
       '@vercel/nft': 1.11.2(supports-color@11.0.0)
